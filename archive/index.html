@@ -59,13 +59,17 @@ const PAGE = {
 .head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
 .head p{margin:0;font:400 12px var(--value);opacity:.7}
 /* controls: the tabs (the two parts of the catalogue) on the left; look and filter, boxed, on the right */
-.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:12px 28px;margin:0 0 14px}
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.bar{display:block;margin:0 0 14px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 22px}
 .ctl .cg{display:flex;align-items:center;gap:9px}
 .ctl .lbl{font:400 10px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
 .seg{display:inline-flex;border:1px solid var(--ink)}
 .seg button,.fbtn{background:var(--paper);color:var(--ink);border:0;margin:0;padding:6px 12px;font:500 11px/1 var(--value);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
 .seg button+button{border-left:1px solid var(--ink)}
+.seg button{display:flex;align-items:center;justify-content:center;padding:7px 11px}
+.seg button svg{display:block;height:12px;width:auto;fill:currentColor;stroke:currentColor;stroke-width:1.4}
+.seg button[data-l=text] svg{width:16px;fill:none}
+.seg button[data-l=covers] svg{width:12px;height:12px;stroke:none}
 .seg button:hover,.seg button:focus-visible,.fbtn:hover,.fbtn:focus-visible{font-weight:700}
 .seg button[aria-pressed=true],.fbtn[aria-expanded=true]{background:var(--ink);color:var(--paper)}
 .fbtn{border:1px solid var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 14px}
@@ -133,10 +137,7 @@ const PAGE = {
 /* one entry */
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
 .one .cv{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink);width:100%}
-.one .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.one .cv.has{aspect-ratio:auto;background:none}
-.one .cv.has img{position:static;height:auto}
-.one .cv.has b{display:none}
+.one .cv img{position:absolute;inset:13% 12% 19% 12%;width:76%;height:68%;object-fit:contain;display:block}   /* same framing as the tile in the grid */
 .one .cv b{position:absolute;left:10px;top:9px;font:400 11px/1 var(--value);letter-spacing:.12em;opacity:.5}
 .one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
 .one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
@@ -183,7 +184,7 @@ const PAGE = {
     <div class="head"><h1 id="h-title"></h1><p id="h-stats"></p></div>
     <div class="bar">
       <div class="ctl" id="ctl">
-        <div class="cg"><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
+        <div class="cg"><div class="seg"><button type="button" data-l="text" title="List" aria-label="List"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1.5H16 M0 6H16 M0 10.5H16"/></svg></button><button type="button" data-l="covers" title="Covers" aria-label="Covers"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M0 0h4v4H0z M5.5 0h4v4h-4z M11 0h4v4h-4z M0 5.5h4v4H0z M5.5 5.5h4v4h-4z M11 5.5h4v4h-4z M0 11h4v4H0z M5.5 11h4v4h-4z M11 11h4v4h-4z"/></svg></button></div></div>
         <button type="button" class="fbtn" id="f-open" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3 H13 M3.5 7 H10.5 M6 11 H8"/></svg>Filter<b id="f-n" hidden></b></button>
       </div>
     </div>
