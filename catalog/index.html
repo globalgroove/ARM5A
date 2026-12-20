@@ -129,7 +129,7 @@ const PAGE = {
 .slot .meta{display:flex;justify-content:space-between;gap:10px;padding:9px 0 0}
 .slot .meta b{font:500 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase}   /* title and author: one typeface; the title carries the weight */
 .slot .meta + .meta{padding-top:2px;font:400 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase;opacity:.55}
-.slot .meta + .meta.pr{margin-top:9px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);font:400 10px/1.4 var(--value);letter-spacing:.16em;opacity:.6}   /* technical line: format and price, small mono, quiet */
+.slot .meta + .meta.pr{margin-top:5px;padding-top:0;border:0;justify-content:flex-start;gap:0;font:400 10px/1.4 var(--value);letter-spacing:.12em;opacity:.5}   /* technical line: format · price, small mono, quiet, no rules */
 .slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
 .slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
@@ -395,7 +395,8 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var m1 = el('div', 'meta'), t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); m1.appendChild(el('b', null)); m1.firstChild.appendChild(t1); a.appendChild(m1);
       var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || '')); a.appendChild(m2);
       var pr = e.status === 'sold out' ? ST['sold out'] : e.status === 'soon' ? ST.soon : e.status === 'listen' ? '' : money(e);
-      if (e.format || pr) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, e.format || '')); m3.appendChild(el('span', null, pr)); a.appendChild(m3); }
+      var tech = [e.format, pr].filter(Boolean).join(' \u00b7 ');
+      if (tech) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, tech)); a.appendChild(m3); }
       slotOf.set(e, a);
     });
 
