@@ -67,6 +67,7 @@ const PAGE = {
       </div>
     </aside>
     <main>
+      <p class="ag-years" id="ag-years" hidden></p>
       <table class="list" id="list"><tbody id="rows"></tbody></table>
       <p class="empty" id="empty" hidden></p>
     </main>
@@ -98,17 +99,28 @@ const PAGE = {
   var recs = RECORDINGS.slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; });
   if (!recs.length) { var em = $('empty'); em.hidden = !PAGE.emptyText; em.textContent = PAGE.emptyText; $('list').hidden = true; }
 
-  var lastYear = null;
+  var lastYear = null, yrs = [], gtr = null;
   recs.forEach(function(r){
     var parts = String(r.date).split('.').map(function(s){ return s.trim(); }), year = parts[0], md = parts.slice(1).join(' . ');
-    if (year !== lastYear) { var g = el('tr', 'grp'), gh = el('th', '', year); gh.colSpan = 2; g.appendChild(gh); rows.appendChild(g); lastYear = year; }
+    if (year !== lastYear) { var g = el('tr', 'grp'), gh = el('th', '', year); gh.colSpan = 2; g.appendChild(gh); rows.appendChild(g); lastYear = year; gtr = { tr: g, label: year, items: [] }; yrs.push(gtr); }
     var tr = el('tr', 'it'), th = el('th'), b = el('button', 'ev', r.title); b.type = 'button';
     th.appendChild(b); if (r.event) th.appendChild(el('span', 'pl', r.event));
     tr.appendChild(th); tr.appendChild(el('td', '', md));
     tr.addEventListener('click', function(){ open(r, tr); });
     b.addEventListener('click', function(e){ e.stopPropagation(); open(r, tr); });
-    rows.appendChild(tr); items.push({ r: r, tr: tr });
+    rows.appendChild(tr); var rec = { r: r, tr: tr, g: gtr, hay: norm([r.title, r.event, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' ')) }; items.push(rec); gtr.items.push(rec);
   });
+
+  // search (magnifier, top right) and year index, as in the agenda
+  var years, search = buildSearch('Search the archive', function(terms){
+    var shown = 0;
+    items.forEach(function(x){ var ok = terms.every(function(t){ return x.hay.indexOf(t) > -1; }); x.tr.hidden = !ok; if (ok) shown++; });
+    yrs.forEach(function(g){ g.tr.hidden = !g.items.some(function(x){ return !x.tr.hidden; }); });
+    if (cur) { var sel = items.filter(function(x){ return x.r === cur; })[0]; if (sel && sel.tr.hidden) $('d-close').click(); }
+    search.count(shown); years && years.mark();
+  });
+  if (!recs.length) search.show(false);
+  years = buildYears($('ag-years'), yrs.map(function(g){ return { label: g.label, head: g.tr, before: function(){ if (search.terms().length) search.clear(); } }; }));
 
   function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', '', label)); var dd = el('dd', cls || '', value); dl.appendChild(dd); return dd; }
   function sameRec(a, b){ return a && b && a.src === b.src && a.date === b.date; }

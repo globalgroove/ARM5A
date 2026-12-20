@@ -13,7 +13,7 @@
        title    : name of the item
        code     : catalog number, e.g. "ARM-001" ("" = none)
        kind     : "Zine", "Print", "Release"... ("" = not shown)
-       year     : "2026"
+       year     : "2026"  (items are grouped by year, newest first; no year = "Coming up")
        cover    : picture, relative to the site root, e.g. "assets/img/catalog/arm-001.webp". Square works best. "" = dotted placeholder
        format   : e.g. "A5, 32 pages, risograph"  /  "A3, screenprint, 2 colours"  /  "Cassette"
        edition  : e.g. "100"
@@ -21,7 +21,8 @@
        status   : "available", "sold out" or "soon"
        buy      : the payment link of this item (a Stripe Payment Link), e.g. "https://buy.stripe.com/xxxx". "" = no buy link
        text     : a short description (optional). Simple HTML works, e.g. <em>italic</em>
-     Empty values ("") are simply not shown. Items appear in the order of the list: put the newest first.
+     Empty values ("") are simply not shown. Inside a year, items keep the order of the list.
+     The search (magnifier, top right) looks into title, number, kind, format, year and text.
      Rules: keep the quotation marks "like this" and the commas at line ends.
      Covers go in assets/img/catalog/.   Shipping is handled by hand: say so in "shippingNote".
      ##################################################################### -->
@@ -35,7 +36,9 @@ const PAGE = {
   root: "../",                   // path back to the site root (one folder down)
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
   browserTitle: "ARM5A Catalog",
-  title: "Catalog",              // shown above the grid
+  title: "Catalog",              // shown above the list
+  view: "grid",                  // how the catalog opens: "grid" (covers) or "list" (rows). The visitor can switch
+  soonLabel: "Coming up",        // heading of the items with no year yet (they come first)
   sideTab: "CATALOG",            // text on the vertical tab. "" = no tab
   labels: { title: "Title", code: "Cat. No.", kind: "Kind", year: "Year", format: "Format", edition: "Edition", price: "Price", status: "Status" },
   buyLabel: "Buy",               // text of the buy link
@@ -55,6 +58,18 @@ const PAGE = {
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 16px}
 .head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
 .head p{margin:0;font:400 12px var(--value);opacity:.7}
+.head p{display:flex;align-items:baseline;gap:18px}
+.vw{display:inline-flex;gap:10px}
+.vw button{background:none;border:0;padding:0;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule);cursor:pointer}
+.vw button:hover,.vw button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.vw button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.gh{margin:0 0 12px;padding:0 0 4px;font:400 11px/1 var(--value);letter-spacing:.22em;text-transform:uppercase;color:var(--rule);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent)}
+.grp{margin:0 0 30px}
+.grp[hidden],.slot[hidden],.list tr[hidden]{display:none}
+.v-grid .gtable{display:none}
+.v-list .slots{display:none}
+.list a.ev{text-decoration:none}
+.list td.k{opacity:.7}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 14px}
 .slot{display:block;text-decoration:none;color:inherit}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px}
@@ -85,8 +100,9 @@ const PAGE = {
   <nav class="site" id="site"></nav>
   <div class="tabs-side" id="tabs-side"></div>
   <section id="inv">
-    <div class="head"><h1 id="inv-title"></h1><p id="inv-count"></p></div>
-    <div class="slots" id="slots"></div>
+    <div class="head"><h1 id="inv-title"></h1><p><span id="inv-count"></span><span class="vw" id="vw"><button type="button" data-v="grid">Grid</button><button type="button" data-v="list">List</button></span></p></div>
+    <p class="ag-years" id="ag-years" hidden></p>
+    <div id="groups"></div>
     <p class="empty" id="empty" hidden></p>
   </section>
   <section id="item" hidden>
@@ -120,17 +136,64 @@ const PAGE = {
     function stateOf(it){ return ST[it.status] || it.status || ''; }
 
     $('inv-title').textContent = PAGE.title;
-    $('inv-count').textContent = CATALOG.length + (CATALOG.length === 1 ? ' item' : ' items');
-    if (!CATALOG.length) { $('empty').hidden = !PAGE.emptyText; $('empty').textContent = PAGE.emptyText; $('inv-count').textContent = ''; }
-    CATALOG.forEach(function(it){
-      var a = el('a', 'slot'); a.href = '#' + slug(it);
-      var ph = el('div', 'ph');
-      if (it.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + it.cover; ph.appendChild(im); }
-      a.appendChild(ph);
-      var m1 = el('div', 'meta'); m1.appendChild(el('b', null, it.title)); if (it.year) m1.appendChild(el('span', null, it.year)); a.appendChild(m1);
-      var line2 = [it.kind, stateOf(it)].filter(Boolean).join(' \u00b7 '); if (line2) a.appendChild(el('div', 'meta', line2));
-      $('slots').appendChild(a);
+    var groups = [], byLabel = {};
+    CATALOG.forEach(function(it){ var k = it.year ? String(it.year) : PAGE.soonLabel; if (!byLabel[k]) { byLabel[k] = { label: k, soon: !it.year, items: [] }; groups.push(byLabel[k]); } byLabel[k].items.push(it); });
+    groups.sort(function(a, b){ return a.soon ? -1 : b.soon ? 1 : (a.label < b.label ? 1 : -1); });   // "Coming up" first, then the newest year
+    var cards = [];
+    groups.forEach(function(g){
+      var sec = el('section', 'grp'), h = el('h2', 'gh', g.label), slots = el('div', 'slots'), tb = el('table', 'list gtable'), body = el('tbody');
+      tb.appendChild(body); sec.appendChild(h); sec.appendChild(slots); sec.appendChild(tb); $('groups').appendChild(sec);
+      g.sec = sec; g.head = h; g.cards = [];
+      g.items.forEach(function(it){
+        var a = el('a', 'slot'); a.href = '#' + slug(it);
+        var ph = el('div', 'ph');
+        if (it.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + it.cover; ph.appendChild(im); }
+        a.appendChild(ph);
+        var m1 = el('div', 'meta'), nm = el('b', null, it.title); m1.appendChild(nm); if (it.year) m1.appendChild(el('span', null, it.year)); a.appendChild(m1);
+        var line2 = [it.kind, stateOf(it)].filter(Boolean).join(' \u00b7 '); if (line2) a.appendChild(el('div', 'meta', line2));
+        slots.appendChild(a);
+        var tr = el('tr', 'it'), th = el('th'), ev = el('a', 'ev', it.title); ev.href = '#' + slug(it); th.appendChild(ev);
+        var sub = [it.code, it.format].filter(Boolean).join(' \u00b7 '); if (sub) th.appendChild(el('span', 'pl', sub));
+        tr.appendChild(th); tr.appendChild(el('td', 'k', [it.kind, stateOf(it)].filter(Boolean).join(' \u00b7 ')));
+        tr.addEventListener('click', function(e){ if (e.target.closest('a')) return; location.hash = '#' + slug(it); });
+        body.appendChild(tr);
+        var c = { it: it, slot: a, row: tr, nm: nm, ev: ev, text: it.title, hay: norm([it.title, it.code, it.kind, it.year, it.format, it.edition, it.price, stateOf(it), String(it.text || '').replace(/<[^>]+>/g, ' ')].join(' ')) };
+        cards.push(c); g.cards.push(c);
+      });
     });
+    if (!CATALOG.length) { $('empty').hidden = !PAGE.emptyText; $('empty').textContent = PAGE.emptyText; $('vw').hidden = true; }
+
+    // search: the words must all be found; a year with no match is hidden
+    function mark(node, text, terms){
+      node.textContent = '';
+      if (!terms.length) { node.textContent = text; return; }
+      var n = norm(text), spans = [];   // norm keeps the length (accents are single characters here)
+      terms.forEach(function(t){ var k = n.indexOf(t); if (k > -1) spans.push([k, k + t.length]); });
+      spans.sort(function(a, b){ return a[0] - b[0]; });
+      var pos = 0; spans.forEach(function(r){ if (r[0] < pos) return; node.appendChild(document.createTextNode(text.slice(pos, r[0]))); var m = el('mark', 'hit', text.slice(r[0], r[1])); node.appendChild(m); pos = r[1]; });
+      node.appendChild(document.createTextNode(text.slice(pos)));
+    }
+    var years, search = buildSearch('Search the catalog', function(terms){
+      var shown = 0;
+      groups.forEach(function(g){
+        var n = 0;
+        g.cards.forEach(function(c){ var ok = terms.every(function(t){ return c.hay.indexOf(t) > -1; }); c.slot.hidden = c.row.hidden = !ok; if (ok) { n++; shown++; } mark(c.nm, c.text, ok ? terms : []); mark(c.ev, c.text, ok ? terms : []); });
+        g.sec.hidden = !n;
+      });
+      search.count(shown); $('inv-count').textContent = terms.length ? '' : countText();
+      if (terms.length) $('empty').hidden = shown > 0 || !CATALOG.length, $('empty').textContent = 'No results';
+      else { $('empty').hidden = !!CATALOG.length || !PAGE.emptyText; $('empty').textContent = PAGE.emptyText; }
+      years && years.mark();
+    });
+    function countText(){ return CATALOG.length ? CATALOG.length + (CATALOG.length === 1 ? ' item' : ' items') : ''; }
+    $('inv-count').textContent = countText();
+    if (!CATALOG.length) search.show(false);
+    years = buildYears($('ag-years'), groups.map(function(g){ return { label: g.label, head: g.head, before: function(){ if (search.terms().length) search.clear(); } }; }));
+
+    // grid / list
+    function setView(v){ $('groups').className = 'v-' + v; [].forEach.call($('vw').children, function(b){ b.setAttribute('aria-pressed', b.dataset.v === v); }); years && years.mark(); }
+    [].forEach.call($('vw').children, function(b){ b.addEventListener('click', function(){ setView(b.dataset.v); }); });
+    setView(PAGE.view === 'list' ? 'list' : 'grid');
 
     function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
     function showItem(it){
@@ -147,9 +210,9 @@ const PAGE = {
       if (canBuy) { var a = el('a', null, PAGE.buyLabel + ' \u2197'); a.href = it.buy; a.target = '_blank'; a.rel = 'noopener'; buy.appendChild(a); }
       $('d-ship').textContent = canBuy ? PAGE.shippingNote : '';
       var tx = $('d-text'); tx.textContent = ''; if (it.text) { var p = el('p'); p.innerHTML = it.text; tx.appendChild(p); }
-      $('inv').hidden = true; $('item').hidden = false; window.scrollTo(0, 0);
+      $('inv').hidden = true; $('item').hidden = false; search.show(false); window.scrollTo(0, 0);
     }
-    function showInventory(){ $('item').hidden = true; $('inv').hidden = false; document.title = PAGE.browserTitle; }
+    function showInventory(){ $('item').hidden = true; $('inv').hidden = false; search.show(!!CATALOG.length); years && years.mark(); document.title = PAGE.browserTitle; }
     function route(){
       var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
       var it = CATALOG.filter(function(x){ return slug(x) === h; })[0];
