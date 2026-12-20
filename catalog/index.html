@@ -121,7 +121,9 @@ const PAGE = {
 .slot .tag{position:absolute;bottom:9px;background:none;color:var(--ink);font:400 10px/1 var(--value);letter-spacing:.12em;text-transform:uppercase;padding:4px 0;border:0;white-space:nowrap;opacity:.55}   /* plain printed-looking text on the tile: no box, no fill */
 .slot .tag.add{left:11px;cursor:pointer}
 .slot .tag.add.off{cursor:default}
-.slot .tag.pr{right:11px}
+.slot .tag.pr{right:11px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:0;bottom:11px;opacity:1}
+.slot .tag.pr .pp{opacity:.55}
+.slot .tag.pr .pn{opacity:.4;font-size:9px;letter-spacing:.1em}
 .slot button.tag.add:hover,.slot button.tag.add:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px;outline:none}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph.has{background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
@@ -132,9 +134,7 @@ const PAGE = {
 .slot .meta .au{display:block;font:400 11px/1.35 var(--label);letter-spacing:.08em;text-transform:uppercase;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .ttl{font:400 14px/1.3 var(--label);letter-spacing:.01em;padding:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .ttl a{display:block;overflow:hidden;text-overflow:ellipsis}
-.slot .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 12px/1.35 var(--label);letter-spacing:.01em;padding:3px 0 0}
-.slot .sub span:first-child{opacity:.5}
-.slot .sub .no{font:400 10px/1.35 var(--value);letter-spacing:.08em;opacity:.8;white-space:nowrap}
+.slot .sub{font:400 12px/1.35 var(--label);letter-spacing:.01em;padding:3px 0 0;opacity:.5}
 .slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
 .slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
@@ -219,7 +219,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .slot .meta .au,.slot .ttl,.slot .ttl a{white-space:normal}
   .slot .tag{bottom:8px;padding:8px 0}
   .slot .tag.add{left:9px}
-  .slot .tag.pr{right:9px}
+  .slot .tag.pr{right:9px;bottom:9px}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
   .tbl td.a{min-width:0}
   .tbl td.s a{margin-left:6px}
@@ -402,12 +402,13 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       // on the cover: the action (left) and the price (right), as small labels
       if (canAdd(e)) { var lab = '+ ' + (e.status === 'preorder' ? ST.preorder : 'Add'), ab = el('button', 'tag add', lab); ab.type = 'button'; ab.setAttribute('aria-label', (e.status === 'preorder' ? 'Preorder ' : 'Add ') + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e); ab.textContent = 'Added \u2713'; setTimeout(function(){ ab.textContent = lab; }, 1300); }); cw.appendChild(ab); }
       else if (e.status === 'sold out' || e.status === 'soon') cw.appendChild(el('span', 'tag add off', ST[e.status]));
-      if (e.price && (canAdd(e) || e.status === 'sold out')) cw.appendChild(el('span', 'tag pr', money(e)));
+      var showP = e.price && (canAdd(e) || e.status === 'sold out');
+      if (showP || e.code) { var pt = el('span', 'tag pr'); if (showP) pt.appendChild(el('span', 'pp', money(e))); if (e.code) pt.appendChild(el('span', 'pn', e.code)); cw.appendChild(pt); }
       a.appendChild(cw);
       // under it: author and number on one line, the title, then the format and year
       var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', e.artist || '')); a.appendChild(m1);
       var t1 = el('a', 'tt', e.title); t1.title = e.title; t1.href = '#' + slug(e); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
-      var sub = [e.format, e.year].filter(Boolean).join(' \u00b7 '); if (sub || e.code) { var m3 = el('div', 'sub'); m3.appendChild(el('span', null, sub)); if (e.code) m3.appendChild(el('span', 'no', e.code)); a.appendChild(m3); }
+      var sub = [e.format, e.year].filter(Boolean).join(' \u00b7 '); if (sub) a.appendChild(el('div', 'sub', sub));
       slotOf.set(e, a);
     });
 
