@@ -4,9 +4,9 @@ var SITE = {
   title: "ARM5A",
   logo: "assets/img/arm5a-mark.png",
   links: [                       // [ "text", "link" ]  (link relative to the site root)
+    ["Agenda",  "./"],
     ["Catalog", "catalog/"],
     ["Archive", "archive/"],
-    ["Bunker",  "bunker/"],
     ["Info",    "info/"]
   ]
 };

@@ -62,7 +62,7 @@ main{min-width:0}
 /* the frame: a dark panel, like the event frame of the agenda */
 .detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:100%}
 .detail[hidden]{display:none}
-.detail .close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.detail .close,a.close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .detail .close:hover,.detail .close:focus-visible{background:var(--ink);color:var(--paper);outline:1px solid var(--paper)}
 .detail .poster{position:relative;aspect-ratio:var(--ar,1/1);width:100%;max-height:calc(100vh - 340px);min-height:200px;background:radial-gradient(circle at 50% 50%,var(--panel-rule) 0 1px,transparent 1.4px) 0 0/5px 5px}
 .detail .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--panel)}

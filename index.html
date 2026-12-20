@@ -318,9 +318,9 @@ const PAGE = {
   site: {
     title: "ARM5A",
     links: [                             // [ "text", "link" ]. "#..." jumps to a section of this page.
+      ["Agenda",      "./"],             // this page
       ["Catalog",     "catalog/"],
       ["Archive",     "archive/"],
-      ["Bunker",      "bunker/"],
       ["Info",        "info/"]           // anything else opens that page (folder or file, relative to the site root)
     ]                                    // an empty list [] shows the title only, without a menu
   },
@@ -734,6 +734,7 @@ aside{align-self:stretch}
       var li = el('li'), a = el('a', null, l[0]), hash = l[1].charAt(0) === '#';
       a.href = hash ? l[1] : root + l[1];
       if (hash) spy.push({ a: a, id: l[1].slice(1) });
+      if (l[1] === './') a.setAttribute('aria-current', 'page');
       li.appendChild(a); menu.appendChild(li);
     });
     if (!links.length) { btn.hidden = true; }
