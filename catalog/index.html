@@ -17,37 +17,40 @@
        type     : "Release" (music) or "Item" (zines, prints, apparel, goods). Decides the tab
        format   : "Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"... (the filter lists whatever is used)
        year     : "2026"
-       price    : the number only, e.g. "36". "from 19" shows "From 19" (several options). "" = no price
-       status   : "available", "preorder", "sold out", "listen" (nothing to buy, only to hear) or "soon"
-       buy      : the payment link of this entry (a Stripe Payment Link). "" = no buy link
+       price    : the number only, e.g. "36" (or "12.50"). It is the price of one, added to the bag. "" = no price
+       status   : "available" and "preorder" can be added to the bag. "sold out", "listen" (only to hear) and "soon" cannot
        listen   : a link where it can be heard (Bandcamp, Archive.org...). "" = none
        cover    : picture, relative to the site root, e.g. "assets/img/catalog/arm0061.webp". Square. "" = a plain square with the number
        featured : true puts the entry first when the list is sorted by "Featured"
        text     : a short description (optional). Simple HTML works, e.g. <em>italic</em>
      Rules: keep the quotation marks "like this" and the commas at line ends.
-     Covers go in assets/img/catalog/.   Shipping is handled by hand: say so in "shippingNote".
+     Covers go in assets/img/catalog/.
+
+     THE BAG: visitors add entries to a bag (kept in their own browser), fill in their name and address, and the page writes the
+     order into an email to you, opened in their own mail app (or copied). Nothing is sent to, or stored on, this site.
+     You reply with the final total and the bank transfer details. Set your address, postage and texts in PAGE.bag below.
 
      The numbered entries below are FICTIONAL, a proof of concept to see the catalogue full.
      Delete them (and keep the first two real ones) when the real catalogue starts.
      ##################################################################### -->
 <script>
 const CATALOG = [
-  { code: "", artist: "", title: "Bráulio e o Mundo dos Homens", type: "Release", format: "", year: "", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
-  { code: "", artist: "", title: "Warlords",                     type: "Release", format: "", year: "", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "", artist: "", title: "Bráulio e o Mundo dos Homens", type: "Release", format: "", year: "", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
+  { code: "", artist: "", title: "Warlords",                     type: "Release", format: "", year: "", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
   /* ---- fictional entries (proof of concept) ---- */
-  { code: "ARM0060", artist: "Nuno Pelágio", title: "Ferrugem Maré", type: "Release", format: "Cassette", year: "2026", price: "9", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
-  { code: "ARM0059", artist: "Ana Bruma", title: "Maré", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
-  { code: "ARM0058", artist: "Ferro Velho Sound System", title: "Zumbido", type: "Release", format: "Vinyl", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
-  { code: "ARM0057", artist: "Lodo", title: "Corrente", type: "Release", format: "Vinyl", year: "2026", price: "", status: "listen", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
-  { code: "ARM0053", artist: "Canto Mudo", title: "Eco Lodo", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0051", artist: "Salina", title: "Cal Brasa (zine)", type: "Item", format: "Zine", year: "2026", price: "12", status: "sold out", buy: "", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0044", artist: "Maré Seca", title: "Corrente Poeira", type: "Item", format: "Goods", year: "2025", price: "9", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0042", artist: "Maré Seca", title: "Sal", type: "Release", format: "Cassette", year: "2025", price: "13", status: "sold out", buy: "", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0040", artist: "Os Rapazes do Cais", title: "Brasa Sombra", type: "Release", format: "Vinyl", year: "2025", price: "30", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0036", artist: "Lodo", title: "Antena T-shirt", type: "Item", format: "Apparel", year: "2024", price: "33", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0032", artist: "Os Rapazes do Cais", title: "Fio (print)", type: "Item", format: "Print", year: "2024", price: "25", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0026", artist: "Praia Fantasma", title: "Corrente", type: "Release", format: "CD", year: "2024", price: "16", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0018", artist: "Praia Fantasma", title: "Eco Fio", type: "Release", format: "Cassette", year: "2023", price: "11", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0060", artist: "Nuno Pelágio", title: "Ferrugem Maré", type: "Release", format: "Cassette", year: "2026", price: "9", status: "preorder", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0059", artist: "Ana Bruma", title: "Maré", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0058", artist: "Ferro Velho Sound System", title: "Zumbido", type: "Release", format: "Vinyl", year: "2026", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0057", artist: "Lodo", title: "Corrente", type: "Release", format: "Vinyl", year: "2026", price: "", status: "listen", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0053", artist: "Canto Mudo", title: "Eco Lodo", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0051", artist: "Salina", title: "Cal Brasa (zine)", type: "Item", format: "Zine", year: "2026", price: "12", status: "sold out", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0044", artist: "Maré Seca", title: "Corrente Poeira", type: "Item", format: "Goods", year: "2025", price: "9", status: "available", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0042", artist: "Maré Seca", title: "Sal", type: "Release", format: "Cassette", year: "2025", price: "13", status: "sold out", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0040", artist: "Os Rapazes do Cais", title: "Brasa Sombra", type: "Release", format: "Vinyl", year: "2025", price: "30", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0036", artist: "Lodo", title: "Antena T-shirt", type: "Item", format: "Apparel", year: "2024", price: "33", status: "available", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0032", artist: "Os Rapazes do Cais", title: "Fio (print)", type: "Item", format: "Print", year: "2024", price: "25", status: "preorder", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0026", artist: "Praia Fantasma", title: "Corrente", type: "Release", format: "CD", year: "2024", price: "16", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0018", artist: "Praia Fantasma", title: "Eco Fio", type: "Release", format: "Cassette", year: "2023", price: "11", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
 ];
 
 const PAGE = {
@@ -61,8 +64,16 @@ const PAGE = {
   showSort: false,               // true shows Sort (Featured / Latest / Catalogue no.) in the controls
   formats: ["Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
   columns: { code: "No.", artist: "Artist", title: "Title", format: "Format", year: "Year", status: "" },
-  statusText: { "available": "Buy", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
-  shippingNote: "Shipped by hand from Porto. Postage is added at checkout.",   // on every entry page. "" = none
+  statusText: { "available": "Add", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
+  shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on every entry page. "" = none
+  bag: {
+    orderEmail: "",              // WHERE ORDERS ARRIVE: your email address. Empty = the "Send" button stays off (copying the order still works)
+    subject: "ARM5A order",      // start of the email subject; the order reference follows
+    zones: [["Portugal", 3], ["Europe", 6], ["Rest of the world", 12]],   // [ "name", postage for the whole order ]. EXAMPLE RATES: set yours
+    maxQty: 9,                   // most copies of one entry in the bag
+    intro: "The order is written as an email from your own mail app. Nothing is stored on this site. You get the final total and the bank transfer details by reply.",
+    done: "Your mail app should have opened with the order. If not, copy the order and send it to the address above. You will receive the total and the payment details by reply."
+  },
   emptyText: "In preparation"    // shown while the catalogue is empty
 };
 </script>
@@ -135,6 +146,45 @@ const PAGE = {
 .v-text .slots{display:none}
 .v-covers .tbl{display:none}
 .v-covers .tbl+.slots{display:grid}
+/* bag */
+.bag-btn{margin:0 44px 0 auto;font:400 11px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--paper);opacity:.75;text-decoration:none;padding:8px 0;white-space:nowrap;transition:opacity .2s}
+.bag-btn:hover,.bag-btn:focus-visible,.bag-btn.flash{opacity:1;-webkit-text-stroke:.45px currentColor;outline:none}
+body:has(.ag-tools.open) .bag-btn{visibility:hidden}
+.addb{background:none;border:0;padding:0;margin:0 0 0 10px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.addb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tbl tr.on .addb{color:var(--paper)}
+.bagt{width:100%;border-collapse:collapse;margin:0 0 8px}
+.bagt th{text-align:left;padding:0 8px 5px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent);white-space:nowrap}
+.bagt th.r,.bagt td.r{text-align:right}
+.bagt td{padding:6px 8px;vertical-align:baseline;border-bottom:1px solid color-mix(in srgb,var(--rule) 18%,transparent);font:400 13px/1.4 var(--value)}
+.bagt td.n{width:100%;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
+.bagt td.n a{text-decoration:none}
+.bagt td.n small{display:block;font:400 11px/1.4 var(--value);letter-spacing:.04em;text-transform:none;opacity:.7}
+.bagt td.q{white-space:nowrap}
+.qb{display:inline-flex;align-items:center;border:1px solid var(--ink)}
+.qb button{background:var(--paper);color:var(--ink);border:0;width:24px;height:24px;font:500 13px/1 var(--value);cursor:pointer;padding:0}
+.qb button:hover,.qb button:focus-visible{font-weight:700;-webkit-text-stroke:.4px currentColor}
+.qb span{min-width:26px;text-align:center;font:500 12px/1 var(--value)}
+.rm{background:none;border:0;color:inherit;font:400 16px/1 var(--value);cursor:pointer;padding:2px 6px;opacity:.6}
+.rm:hover,.rm:focus-visible{opacity:1}
+.tot{display:grid;grid-template-columns:1fr auto;gap:3px 28px;max-width:320px;margin:10px 0 26px auto;font:400 13px/1.4 var(--value)}
+.tot dt{opacity:.7}.tot dd{margin:0;text-align:right}
+.tot dt.g,.tot dd.g{font-weight:700;border-top:1px solid var(--ink);padding-top:5px;margin-top:3px;opacity:1}
+.bform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;max-width:760px;margin:0 0 22px}
+.bform label{display:block;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.bform input,.bform select,.bform textarea{display:block;width:100%;margin-top:3px;font:400 13px/1.4 var(--value);letter-spacing:0;text-transform:none;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:5px 0;-webkit-appearance:none;appearance:none}
+.bform textarea{border:1px solid var(--ink);padding:6px 8px;resize:vertical;min-height:70px}
+.bform select{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.2'/%3E%3C/svg%3E") right 2px center/10px 6px no-repeat;padding-right:18px}
+.bform input:focus,.bform select:focus,.bform textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+.bform .w{grid-column:1/-1}
+.bform .bad{border-color:#a33}
+.bag-h{margin:0 0 6px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.bag-pre{white-space:pre-wrap;word-break:break-word;margin:0 0 14px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--rule) 55%,transparent);font:400 12px/1.55 var(--value);max-width:760px;max-height:300px;overflow:auto}
+.bacts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}
+.bacts .fbtn:disabled{opacity:.4;cursor:default}
+.bag-msg{font:400 12px/1.5 var(--value);max-width:620px;margin:0 0 6px}
+.bag-msg.err{color:#a33}
+.bag-note{font:400 11px/1.55 var(--value);opacity:.65;max-width:620px;margin:0}
 /* one entry */
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
 .one .cv{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper);width:100%}
@@ -153,6 +203,10 @@ const PAGE = {
 .back:hover,.back:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){
   .fpanel{grid-template-columns:minmax(0,1fr)}
+  .bag-btn{margin-right:38px}
+  .bform{grid-template-columns:minmax(0,1fr)}
+  .bform input,.bform select,.bform textarea{font-size:16px}
+  .bagt td.n{font-size:13px}
   .tabs button{font-size:16px}
   .tabs{gap:18px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -185,6 +239,29 @@ const PAGE = {
     <div id="out" class="v-text">
       <table class="tbl" id="list"><thead><tr id="thr"></tr></thead><tbody id="rows"></tbody></table>
       <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <section id="bagv" hidden>
+    <a class="back" href="#">&larr; Catalogue</a>
+    <div class="head"><h1>Bag</h1><p id="bg-n"></p></div>
+    <p class="empty" id="bg-empty" hidden>Your bag is empty.</p>
+    <div id="bg-full">
+      <table class="bagt"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="r">Price</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody id="bg-rows"></tbody></table>
+      <dl class="tot" id="bg-tot"></dl>
+      <p class="bag-h">Delivery</p>
+      <form class="bform" id="bg-form" novalidate autocomplete="on">
+        <label>Name<input id="f-name" name="name" autocomplete="name"></label>
+        <label>Email<input id="f-mail" name="email" type="email" autocomplete="email"></label>
+        <label class="w">Delivery address<textarea id="f-addr" name="address" autocomplete="street-address"></textarea></label>
+        <label>Country / postage<select id="f-zone" name="zone"></select></label>
+        <label>Notes (optional)<input id="f-note" name="notes" autocomplete="off"></label>
+      </form>
+      <p class="bag-h">Your order</p>
+      <pre class="bag-pre" id="bg-pre"></pre>
+      <div class="bacts"><button type="button" class="fbtn" id="bg-send">Send order by email</button><button type="button" class="fbtn" id="bg-copy">Copy order</button></div>
+      <p class="bag-msg" id="bg-msg" role="status"></p>
+      <p class="bag-note" id="bg-note"></p>
     </div>
   </section>
 
@@ -247,6 +324,31 @@ const PAGE = {
       var s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
     }
 
+    // ---- the bag: kept in this browser only (items and quantities, nothing personal) ----
+    var CUR2 = CUR, B = PAGE.bag, BAG_KEY = 'arm5a-bag', bySlug = {};
+    C.forEach(function(e){ bySlug[slug(e)] = e; });
+    function unit(e){ var m = /(\d+(?:[.,]\d+)?)/.exec(String(e.price || '')); return m ? parseFloat(m[1].replace(',', '.')) : null; }
+    function canAdd(e){ return inStock(e) && unit(e) !== null; }
+    function fmt(n){ return CUR2 + (Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2)); }
+    var bag = [];
+    try { bag = JSON.parse(localStorage.getItem(BAG_KEY) || '[]'); } catch (e) { bag = []; }
+    bag = (Array.isArray(bag) ? bag : []).filter(function(x){ return x && bySlug[x.id] && canAdd(bySlug[x.id]) && x.q > 0; }).map(function(x){ return { id: x.id, q: Math.min(B.maxQty, Math.floor(x.q)) }; });
+    function saveBag(){ try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch (e) {} }
+    function count(){ return bag.reduce(function(n, x){ return n + x.q; }, 0); }
+    var bagBtn = el('a', 'bag-btn'); bagBtn.href = '#bag'; $('site').appendChild(bagBtn);
+    function paintCount(flash){ bagBtn.textContent = 'Bag (' + count() + ')'; bagBtn.setAttribute('aria-label', 'Bag, ' + count() + (count() === 1 ? ' item' : ' items')); if (flash) { bagBtn.classList.add('flash'); setTimeout(function(){ bagBtn.classList.remove('flash'); }, 1100); } }
+    function find(id){ return bag.filter(function(x){ return x.id === id; })[0]; }
+    function add(e, btn){
+      var id = slug(e), x = find(id);
+      if (x) x.q = Math.min(B.maxQty, x.q + 1); else bag.push({ id: id, q: 1 });
+      saveBag(); paintCount(true); changed();
+      if (btn) { var t = btn.textContent; btn.textContent = 'Added \u2713'; setTimeout(function(){ btn.textContent = t; }, 1300); }
+    }
+    function setQty(id, q){ var x = find(id); if (!x) return; if (q < 1) bag = bag.filter(function(y){ return y !== x; }); else x.q = Math.min(B.maxQty, q); saveBag(); paintCount(); changed(); }
+    function changed(){ if (!$('bagv').hidden) renderBag(); if (!$('one').hidden && curOne) paintOne(curOne); }
+    window.addEventListener('storage', function(ev){ if (ev.key === BAG_KEY) { try { bag = JSON.parse(ev.newValue || '[]'); } catch (e) { bag = []; } paintCount(); changed(); } });
+    paintCount();
+
     // ---- the list ----
     var cols = ['code', 'artist', 'title', 'format', 'year', 'status'];
     var thr = $('thr');
@@ -254,9 +356,9 @@ const PAGE = {
     var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
 
     function statusCell(e){
-      var td = el('td', 's'), st = e.status, bits = [];
+      var td = el('td', 's'), st = e.status;
       function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function(ev){ ev.stopPropagation(); }); return a; }
-      if (st === 'available' || st === 'preorder') { if (e.price) td.appendChild(document.createTextNode(money(e))); td.appendChild(e.buy ? link(ST[st], e.buy) : el('span', 'off', ' ' + ST[st])); }
+      if (canAdd(e)) { td.appendChild(document.createTextNode(money(e))); var b = el('button', 'addb', '+ ' + (st === 'preorder' ? ST.preorder : ST.available)); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
       else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); if (e.listen) td.appendChild(link(ST.listen, e.listen)); }
       else if (st === 'listen') { if (e.listen) td.appendChild(link(ST.listen, e.listen)); else td.appendChild(el('span', 'off', ST.listen)); }
       else td.appendChild(el('span', 'off', ST[st] || st || ''));
@@ -374,32 +476,101 @@ const PAGE = {
     if (state.formats.length || state.stock) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
     if (q0) search.set(q0); else update();
 
+    // ---- the bag page: #bag ----
+    var ref = 'ARM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Array.from({ length: 3 }, function(){ return 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.charAt(Math.floor(Math.random() * 32)); }).join('');
+    var zsel = $('f-zone');
+    zsel.appendChild(new Option('Select\u2026', ''));
+    B.zones.forEach(function(z, i){ zsel.appendChild(new Option(z[0] + ' \u2014 ' + fmt(z[1]), String(i))); });
+    function lines(){ return bag.map(function(x){ var e = bySlug[x.id]; return { e: e, q: x.q, sum: unit(e) * x.q }; }); }
+    function totals(){ var L = lines(), items = L.reduce(function(n, l){ return n + l.sum; }, 0), z = zsel.value === '' ? null : B.zones[+zsel.value]; return { L: L, items: items, post: z ? z[1] : null, zone: z ? z[0] : '', total: items + (z ? z[1] : 0) }; }
+    function orderText(){
+      var T = totals(), o = [];
+      o.push('Order ' + ref); o.push('Date: ' + new Date().toISOString().slice(0, 10)); o.push('');
+      T.L.forEach(function(l){ o.push(l.q + ' x ' + [l.e.code, [l.e.artist, l.e.title].filter(Boolean).join(' \u2014 ')].filter(Boolean).join('  ') + (l.e.format ? ' (' + l.e.format + ')' : '') + '  ' + fmt(unit(l.e)) + (l.q > 1 ? ' = ' + fmt(l.sum) : '')); });
+      o.push(''); o.push('Items: ' + fmt(T.items)); o.push('Postage' + (T.zone ? ' (' + T.zone + ')' : '') + ': ' + (T.post === null ? '(choose a country)' : fmt(T.post))); o.push('Total: ' + (T.post === null ? fmt(T.items) + ' + postage' : fmt(T.total)));
+      o.push(''); o.push('Name: ' + $('f-name').value.trim()); o.push('Email: ' + $('f-mail').value.trim());
+      o.push('Delivery address:'); o.push($('f-addr').value.trim()); o.push('Country / postage: ' + T.zone);
+      if ($('f-note').value.trim()) { o.push(''); o.push('Notes: ' + $('f-note').value.trim()); }
+      o.push(''); o.push('Payment: bank transfer, details by reply.');
+      return o.join('\n');
+    }
+    function renderBag(){
+      var n = count(); $('bg-n').textContent = n ? n + (n === 1 ? ' item' : ' items') : '';
+      $('bg-empty').hidden = n > 0; $('bg-full').hidden = n === 0;
+      var tb = $('bg-rows'); tb.textContent = '';
+      lines().forEach(function(l){
+        var tr = el('tr'), td = el('td', 'n'), a = el('a', null, l.e.title); a.href = '#' + slug(l.e); td.appendChild(a);
+        td.appendChild(el('small', null, [l.e.artist, l.e.code, l.e.format].filter(Boolean).join(' \u00b7 '))); tr.appendChild(td);
+        var q = el('td', 'q'), qb = el('span', 'qb'), mi = el('button', null, '\u2212'), pl = el('button', null, '+'); mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'One less'); pl.setAttribute('aria-label', 'One more');
+        mi.addEventListener('click', function(){ setQty(slug(l.e), l.q - 1); }); pl.addEventListener('click', function(){ setQty(slug(l.e), l.q + 1); });
+        qb.appendChild(mi); qb.appendChild(el('span', null, String(l.q))); qb.appendChild(pl); q.appendChild(qb); tr.appendChild(q);
+        tr.appendChild(el('td', 'r', fmt(l.sum)));
+        var r = el('td', 'r'), x = el('button', 'rm', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + l.e.title); x.addEventListener('click', function(){ setQty(slug(l.e), 0); }); r.appendChild(x); tr.appendChild(r);
+        tb.appendChild(tr);
+      });
+      var T = totals(), dl = $('bg-tot'); dl.textContent = '';
+      dl.appendChild(el('dt', null, 'Items')); dl.appendChild(el('dd', null, fmt(T.items)));
+      dl.appendChild(el('dt', null, 'Postage')); dl.appendChild(el('dd', null, T.post === null ? '\u2014' : fmt(T.post)));
+      dl.appendChild(el('dt', 'g', 'Total')); dl.appendChild(el('dd', 'g', T.post === null ? fmt(T.items) + ' +' : fmt(T.total)));
+      $('bg-pre').textContent = orderText();
+      $('bg-send').disabled = !B.orderEmail;
+      $('bg-note').textContent = B.intro + (B.orderEmail ? '' : '  (The order address is not set yet: copy the order for now.)');
+    }
+    ['f-name', 'f-mail', 'f-addr', 'f-note', 'f-zone'].forEach(function(id){ $(id).addEventListener('input', function(){ $(id).classList.remove('bad'); renderBag(); }); $(id).addEventListener('change', renderBag); });
+    function valid(){
+      var ok = true;
+      [['f-name', $('f-name').value.trim()], ['f-mail', /^\S+@\S+\.\S+$/.test($('f-mail').value.trim()) ? 'x' : ''], ['f-addr', $('f-addr').value.trim()], ['f-zone', zsel.value]].forEach(function(f){ var bad = !f[1]; $(f[0]).classList.toggle('bad', bad); if (bad) ok = false; });
+      return ok;
+    }
+    function msg(t, err){ $('bg-msg').textContent = t; $('bg-msg').className = 'bag-msg' + (err ? ' err' : ''); }
+    $('bg-send').addEventListener('click', function(){
+      if (!valid()) { msg('Please fill in name, a valid email, the delivery address and the country.', true); return; }
+      var body = orderText().replace(/\n/g, '\r\n'), href = 'mailto:' + B.orderEmail + '?subject=' + encodeURIComponent(B.subject + ' ' + ref) + '&body=' + encodeURIComponent(body);
+      location.href = href; msg(B.done + (href.length > 1900 ? ' (A long order may not fit in the mail link: use Copy order.)' : ''));
+    });
+    $('bg-copy').addEventListener('click', function(){
+      if (!valid()) { msg('Please fill in name, a valid email, the delivery address and the country.', true); return; }
+      var t = (B.orderEmail ? 'To: ' + B.orderEmail + '\nSubject: ' + B.subject + ' ' + ref + '\n\n' : '') + orderText();
+      function ok(){ msg('Order copied. Paste it into an email' + (B.orderEmail ? ' to ' + B.orderEmail : '') + '. You will receive the total and the payment details by reply.'); }
+      function fallback(){ var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { msg('Could not copy: select the order text above and copy it.', true); } ta.remove(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+    });
+    function showBag(){ document.title = 'Bag \u2014 ' + PAGE.browserTitle; msg(''); renderBag(); $('cat').hidden = true; $('one').hidden = true; $('bagv').hidden = false; search.show(false); window.scrollTo(0, 0); }
+
     // ---- one entry: #arm0061 ----
+    var curOne = null;
     function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
+    function paintOne(e){
+      var ac = $('o-acts'); ac.textContent = '';
+      if (canAdd(e)) {
+        var q = find(slug(e)), b = el('button', 'fbtn', '+ ' + (e.status === 'preorder' ? 'Preorder' : 'Add to bag')); b.type = 'button'; b.addEventListener('click', function(){ add(e); });
+        ac.appendChild(b);
+        if (q) { var v = el('a', null, 'In bag (' + q.q + ') \u2014 view bag'); v.href = '#bag'; ac.appendChild(v); }
+      }
+      if (e.listen) { var a = el('a', null, ST.listen + ' \u2197'); a.href = e.listen; a.target = '_blank'; a.rel = 'noopener'; ac.appendChild(a); }
+      $('o-ship').textContent = canAdd(e) ? PAGE.shippingNote : '';
+    }
     function showOne(e){
-      document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
+      curOne = e; document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
       $('o-no').textContent = e.code || ''; $('o-title').textContent = e.title; $('o-by').textContent = e.artist || '';
       var img = $('o-img'); img.hidden = true; img.removeAttribute('src');
       if (e.cover) { img.onload = function(){ img.hidden = false; }; img.alt = e.title; img.src = PAGE.root + e.cover; }
       var dl = $('o-specs'); dl.textContent = '';
       spec(dl, 'No.', e.code); spec(dl, 'Type', typeOf(e) === 'item' ? 'Item' : 'Release'); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
       spec(dl, 'Price', e.price ? money(e) : ''); spec(dl, 'Status', e.status === 'available' ? 'In stock' : (ST[e.status] || e.status));
-      var ac = $('o-acts'); ac.textContent = '';
-      function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; ac.appendChild(a); }
-      if (inStock(e) && e.buy) link(e.status === 'preorder' ? ST.preorder : ST.available, e.buy);
-      if (e.listen) link(ST.listen, e.listen);
+      paintOne(e);
       var tx = $('o-text'); tx.textContent = ''; if (e.text) { var p = el('p'); p.innerHTML = e.text; tx.appendChild(p); }
-      $('o-ship').textContent = inStock(e) && e.buy ? PAGE.shippingNote : '';
-      $('cat').hidden = true; $('one').hidden = false; search.show(false); window.scrollTo(0, 0);
+      $('cat').hidden = true; $('bagv').hidden = true; $('one').hidden = false; search.show(false); window.scrollTo(0, 0);
     }
     function route(){
       var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
+      if (h === 'bag') { showBag(); return; }
       var e = h ? C.filter(function(x){ return slug(x) === h; })[0] : null;
       if (e) showOne(e);
-      else { $('one').hidden = true; $('cat').hidden = false; search.show(!!C.length); document.title = PAGE.browserTitle; }
+      else { curOne = null; $('one').hidden = true; $('bagv').hidden = true; $('cat').hidden = false; search.show(!!C.length); document.title = PAGE.browserTitle; }
     }
     window.addEventListener('hashchange', route);
-    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && !$('one').hidden) location.hash = ''; });
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && (!$('one').hidden || !$('bagv').hidden) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) location.hash = ''; });
     route();
   } catch (e) {
     console.error(e);
