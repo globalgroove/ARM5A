@@ -90,9 +90,9 @@ const PAGE = {
 .head p{margin:0;font:400 12px var(--value);opacity:.7}
 /* controls: the tabs (the two parts of the catalogue) on the left; look and filter, boxed, on the right */
 .bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;margin:0 0 14px}
-.tabs{display:flex;gap:26px}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:0 0 4px;margin:0 0 -1px;font:500 18px/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--rule);cursor:pointer}
-.tabs button i{font:400 11px var(--value);font-style:normal;letter-spacing:.04em;margin-left:7px;vertical-align:2px}
+.tabs{display:flex;gap:22px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 4px;margin:0 0 -1px;font:500 13px/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--rule);cursor:pointer}
+.tabs button i{font:400 10px var(--value);font-style:normal;letter-spacing:.04em;margin-left:6px;vertical-align:1px}
 .tabs button:hover,.tabs button:focus-visible{color:var(--ink)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
@@ -213,7 +213,6 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .bform{grid-template-columns:minmax(0,1fr)}
   .bform input,.bform select,.bform textarea{font-size:16px}
   .bagt td.n{font-size:13px}
-  .tabs button{font-size:16px}
   .tabs{gap:18px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
@@ -232,8 +231,8 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     <div class="bar">
       <div class="tabs" id="tabs" role="tablist"></div>
       <div class="ctl" id="ctl">
-        <div class="cg sortg" id="sortg" hidden><span class="lbl">Sort</span><div class="seg"><button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">No.</button></div></div>
-        <div class="cg"><span class="lbl">Look</span><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
+        <div class="cg sortg" id="sortg" hidden><div class="seg"><button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">No.</button></div></div>
+        <div class="cg"><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
         <button type="button" class="fbtn" id="f-open" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3 H13 M3.5 7 H10.5 M6 11 H8"/></svg>Filter<b id="f-n" hidden></b></button>
       </div>
     </div>
