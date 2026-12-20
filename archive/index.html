@@ -12,8 +12,7 @@
      To add a recording: copy one { ... } block in RECORDINGS, paste it at the end, change the values.
        code     : the archive number, e.g. "ARC-001" (optional)
        date     : the date of the event, year first: "2025 . 03 . 18". The list sorts itself, newest first
-       title    : the line-up, as in the agenda: "TV DINNER, MAURICIO MOQUILLAZA"
-       event    : the name of the event, if it has one (optional): "Songs for Nothing"
+       title    : who played ("Live"), as in the agenda: "TV DINNER, MAURICIO MOQUILLAZA"
        src      : the audio file, a full web address, e.g. "https://archive.org/download/arm5a-2025-03-18/tv-dinner.opus"
                   (or a file in this repository, relative to the site root, e.g. "assets/audio/250318.mp3"). "" = not online yet
        srcAlt   : the same recording as MP3, for older browsers (optional)
@@ -28,12 +27,11 @@
      ##################################################################### -->
 <script>
 const RECORDINGS = [
-  /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", event: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
-  /* ---- fictional recordings, only to see the page full: delete these four ---- */
-  { code: "ARC-004", date: "2026 . 10 . 31", title: "CANTO MUDO, LODO", event: "Noite de Teste", src: "", srcAlt: "", poster: "", length: "", recorded: "Recorded by ARM5A, stereo pair", note: "", acts: [ { t: "0:00", name: "Canto Mudo" }, { t: "0:08", name: "Lodo" } ] },
-  { code: "ARC-003", date: "2025 . 11 . 22", title: "MARÉ SECA, SALINA, PRAIA FANTASMA", event: "Festival Exemplo", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-002", date: "2025 . 05 . 09", title: "OS RAPAZES DO CAIS", event: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-001", date: "2024 . 12 . 14", title: "FERRO VELHO SOUND SYSTEM", event: "Dub Exemplo", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
+  /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
+  { code: "ARC-004", date: "2026 . 06 . 15", title: "AXEL LARSEN ++", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-003", date: "2025 . 03 . 23", title: "RAÚL JARDIN", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-002", date: "2023 . 04 . 08", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-001", date: "2022 . 07 . 10", title: "SENSOR", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
 ];
 
 const PAGE = {
@@ -42,8 +40,8 @@ const PAGE = {
   title: "ARM5A archive",        // the heading of the page
   browserTitle: "ARM5A Archive",
   sideTab: "ARCHIVE",            // text on the vertical tab. "" = no tab
-  columns: { code: "No.", title: "Line-Up", event: "Event", date: "Date", length: "Length", action: "" },
-  labels: { code: "No.", event: "Event", lineup: "Line-Up", date: "Date", length: "Length", recorded: "Recorded" },
+  columns: { code: "No.", title: "Live", date: "Date", length: "Length", action: "" },
+  labels: { code: "No.", live: "Live", date: "Date", length: "Length", recorded: "Recorded" },
   playLabel: "Play", pauseLabel: "Pause",
   notOnline: "Not online",       // shown for a recording with no file
   emptyText: "In preparation"    // shown while the list is empty
@@ -246,7 +244,7 @@ const PAGE = {
     function url(u){ return /^(https?:)?\/\//.test(u) ? u : PAGE.root + u; }
     function isPlaying(r){ return !audio.paused && sameRec(r, playing); }
     var hayOf = new Map();
-    R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.event, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
+    R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
 
     // ---- the address keeps the choices ----
     function readURL(){
@@ -266,9 +264,9 @@ const PAGE = {
     }
 
     // ---- the list (text) and the tiles (covers) ----
-    var cols = ['code', 'title', 'event', 'date', 'length', 'action'];
+    var cols = ['code', 'title', 'date', 'length', 'action'];
     var thr = $('thr');
-    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'event' || k === 'length' || k === 'date') ? 'hide-m' : '', PAGE.columns[k]); th.scope = 'col'; if (k === 'action' || k === 'length') th.className += ' y'; thr.appendChild(th); });
+    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'length' || k === 'date') ? 'hide-m' : '', PAGE.columns[k]); th.scope = 'col'; if (k === 'action' || k === 'length') th.className += ' y'; thr.appendChild(th); });
     var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
 
     function playLabel(r){ return isPlaying(r) ? PAGE.pauseLabel : PAGE.playLabel; }
@@ -279,8 +277,7 @@ const PAGE = {
       var tr = el('tr', 'it'); tr.tabIndex = 0;
       tr.appendChild(el('td', 'c hide-m', r.code || '\u2014'));
       var tt = el('td', 't'), tn = el('span', null, r.title); tt.appendChild(tn);
-      tt.appendChild(el('span', 'pl', [r.event, r.date].filter(Boolean).join(' \u00b7 '))); tr.appendChild(tt);
-      tr.appendChild(el('td', 'k hide-m', r.event || '\u2014'));
+      tt.appendChild(el('span', 'pl', r.date)); tr.appendChild(tt);
       tr.appendChild(el('td', 'k hide-m', r.date));
       var tl = el('td', 'k y hide-m', r.length || '\u2014'); lenOf.set(r, [tl]); tr.appendChild(tl);
       var ts = el('td', 's');
@@ -299,8 +296,7 @@ const PAGE = {
       if (!isOn(r)) cw.appendChild(el('span', 'tag note', PAGE.notOnline));
       else { var bx = el('span', 'tag buy'), ab = el('button', 'ad', playLabel(r)); ab.type = 'button'; ab.setAttribute('aria-label', 'Play ' + r.title); ab.addEventListener('click', function(){ toggleRec(r); }); bx.appendChild(ab); cw.appendChild(bx); btns.get(r).push(ab); }
       a.appendChild(cw);
-      var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', r.event || '\u00a0')); a.appendChild(m1);
-      var t1 = el('a', 'tt', r.title); t1.title = r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
+      var t1 = el('a', 'tt', r.title); t1.title = r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.style.paddingTop = '11px'; m2.appendChild(t1); a.appendChild(m2);
       var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', r.date)); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
       slotOf.set(r, a);
     });
@@ -384,12 +380,12 @@ const PAGE = {
     }
     function showOne(r){
       curOne = r; document.title = r.title + ' \u2014 ' + PAGE.browserTitle;
-      $('o-no').textContent = r.code || ''; $('o-title').textContent = r.title; $('o-by').textContent = r.event || '';
+      $('o-no').textContent = r.code || ''; $('o-title').textContent = r.title; $('o-by').textContent = '';
       var img = $('o-img'); img.hidden = true; img.removeAttribute('src'); $('o-cv').classList.remove('has');
       $('o-cv').hidden = false;
       if (r.poster) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = r.title; img.src = PAGE.root + r.poster; }
       var L = PAGE.labels, dl = $('o-specs'); dl.textContent = '';
-      spec(dl, L.code, r.code); spec(dl, L.event, r.event); spec(dl, L.date, r.date);
+      spec(dl, L.code, r.code); spec(dl, L.date, r.date);
       var lenDd = spec(dl, L.length, isOn(r) ? (r.length || '\u2026') : '');
       if (isOn(r) && !r.length) probe(r, function(){ if (curOne === r && lenDd) lenDd.textContent = r.length || ''; });
       spec(dl, L.recorded, r.recorded);
@@ -418,11 +414,11 @@ const PAGE = {
         if (r.srcAlt) { var s = document.createElement('source'); s.src = url(r.srcAlt); audio.appendChild(s); }
       }
       player.hidden = false; document.body.classList.add('has-player');
-      $('p-now').textContent = r.title; if (r.event) $('p-now').appendChild(el('span', '', '  ' + r.event));
+      $('p-now').textContent = r.title;
       var start = function(){ if (at != null) audio.currentTime = at; audio.play().catch(function(){}); };
       if (audio.readyState > 0 || at == null) start(); else { audio.addEventListener('loadedmetadata', function f(){ audio.removeEventListener('loadedmetadata', f); start(); }); audio.preload = 'metadata'; audio.load(); }
       if (at == null) audio.play().catch(function(){});
-      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.event || r.title, artist: r.title, album: 'ARM5A Archive' }); } catch(e){} }
+      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.title, artist: 'ARM5A', album: 'ARM5A Archive' }); } catch(e){} }
     }
     function toggle(){ if (!playing) return; if (audio.paused) audio.play().catch(function(){}); else audio.pause(); }
     function syncBtns(){
