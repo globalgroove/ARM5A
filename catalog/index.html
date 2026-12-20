@@ -35,8 +35,8 @@
      ##################################################################### -->
 <script>
 const CATALOG = [
-  { code: "ARM-001", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "", featured: false, text: "Comic book." },
-  { code: "ARM-002", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "", featured: false, text: "Zine, colour." },
+  { code: "ARM-001", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "assets/img/catalog/arm-001.jpg", featured: false, text: "Comic book." },
+  { code: "ARM-002", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "assets/img/catalog/arm-002.jpg", featured: false, text: "Zine, colour." },
 ];
 
 const PAGE = {
@@ -122,7 +122,9 @@ const PAGE = {
 .slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);opacity:1;outline:none}
 .slot .meta + .meta.pr{padding-top:4px;text-transform:none;letter-spacing:.02em;opacity:1;font-size:12px}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
-.slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slot .ph.has{background:color-mix(in srgb,var(--ink) 7%,var(--paper))}
+.slot .ph.has b{display:none}
+.slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
 .slot .meta{display:flex;justify-content:space-between;gap:10px;padding:6px 0 0;font:400 12px/1.35 var(--value)}
 .slot .meta b{font-weight:500}
@@ -177,6 +179,9 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
 .one .cv{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper);width:100%}
 .one .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.one .cv.has{aspect-ratio:auto;background:none}
+.one .cv.has img{position:static;height:auto}
+.one .cv.has b{display:none}
 .one .cv b{position:absolute;left:10px;top:9px;font:500 13px/1 var(--value);letter-spacing:.06em}
 .one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
 .one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
@@ -382,7 +387,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       rowOf.set(e, tr); nameOf.set(e, { artist: an, title: tn });
       var a = el('div', 'slot'), cw = el('div', 'cw'), lk = el('a', 'lk'); lk.href = '#' + slug(e); lk.setAttribute('aria-label', e.title);
       var ph = el('div', 'ph'); if (e.code) ph.appendChild(el('b', null, e.code));
-      if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
+      if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onload = function(){ ph.classList.add('has'); }; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
       lk.appendChild(ph); cw.appendChild(lk);
       if (canAdd(e)) { var ab = el('button', 'plus', '+'); ab.type = 'button'; ab.title = e.status === 'preorder' ? ST.preorder : 'Add to bag'; ab.setAttribute('aria-label', (e.status === 'preorder' ? 'Preorder ' : 'Add ') + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e); ab.textContent = '\u2713'; ab.classList.add('ok'); setTimeout(function(){ ab.textContent = '+'; ab.classList.remove('ok'); }, 1300); }); cw.appendChild(ab); }
       a.appendChild(cw);
@@ -626,8 +631,8 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function showOne(e){
       curOne = e; document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
       $('o-no').textContent = e.code || ''; $('o-title').textContent = e.title; $('o-by').textContent = e.artist || '';
-      var img = $('o-img'); img.hidden = true; img.removeAttribute('src');
-      if (e.cover) { img.onload = function(){ img.hidden = false; }; img.alt = e.title; img.src = PAGE.root + e.cover; }
+      var img = $('o-img'); img.hidden = true; img.removeAttribute('src'); $('o-cv').classList.remove('has');
+      if (e.cover) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = e.title; img.src = PAGE.root + e.cover; }
       var dl = $('o-specs'); dl.textContent = '';
       spec(dl, 'No.', e.code); spec(dl, 'Type', typeOf(e) === 'item' ? 'Item' : 'Release'); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
       spec(dl, 'Price', e.price ? money(e) : ''); spec(dl, 'Status', e.status === 'available' ? 'In stock' : (ST[e.status] || e.status));
