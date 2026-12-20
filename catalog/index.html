@@ -271,6 +271,15 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     </div>
   </section>
 
+  <section id="chk" hidden>
+    <a class="back" href="#">&larr; Catalogue</a>
+    <div class="head"><h1>Check an order</h1><p>for ARM5A, not linked from the menu</p></div>
+    <p class="bag-note" style="margin:0 0 12px">Paste the order text from an email. Prices and postage are recalculated from the catalogue and compared with what the email says. Reply with the total shown here.</p>
+    <form class="bform" onsubmit="return false" style="max-width:760px"><label class="w">Order text<textarea id="c-in" style="min-height:190px" spellcheck="false"></textarea></label></form>
+    <div class="bacts"><button type="button" class="fbtn" id="c-go">Check</button></div>
+    <div id="c-out"></div>
+  </section>
+
   <section id="one" class="one" hidden>
     <a class="back" href="#" id="back">&larr; Catalogue</a>
     <div class="one-cols">
@@ -501,7 +510,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       o.push(''); o.push('Name: ' + $('f-name').value.trim()); o.push('Email: ' + $('f-mail').value.trim());
       o.push('Delivery address:'); o.push($('f-addr').value.trim()); o.push('Country / postage: ' + T.zone);
       if ($('f-note').value.trim()) { o.push(''); o.push('Notes: ' + $('f-note').value.trim()); }
-      o.push(''); o.push('Payment: bank transfer, details by reply.');
+      o.push(''); o.push('Payment: bank transfer. The total is confirmed by ARM5A in the reply; details by reply.');
       return o.join('\n');
     }
     function renderBag(){
@@ -554,6 +563,49 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     });
     function showBag(){ document.title = 'Bag \u2014 ' + PAGE.browserTitle; msg(''); renderBag(); $('cat').hidden = true; $('one').hidden = true; $('bagv').hidden = false; search.show(false); window.scrollTo(0, 0); }
 
+    // ---- check an order (for the shop owner): #check ----
+    // The order is plain text in the buyer's email, so anyone can edit a price. This recalculates everything from the catalogue.
+    function amt(t){ return parseFloat(String(t).replace(',', '.')); }
+    function checkOrder(text){
+      var rx = new RegExp('\\' + CUR + '\\s?(\\d+(?:[.,]\\d+)?)', 'g'), rows = [], issues = [], items = 0;
+      text.split(/\r?\n/).forEach(function(line){
+        var m = /^\s*(\d+)\s*x\s+(.+)$/i.exec(line); if (!m) return;
+        var q = +m[1], rest = m[2], e = null;
+        e = C.filter(function(x){ return x.code && rest.toLowerCase().indexOf(x.code.toLowerCase()) === 0; })[0]
+          || C.filter(function(x){ return !x.code && rest.toLowerCase().indexOf(x.title.toLowerCase()) > -1; })[0] || null;
+        var nums = []; var k; while ((k = rx.exec(rest))) nums.push(amt(k[1]));
+        var wu = nums.length ? nums[0] : null, wl = nums.length > 1 ? nums[nums.length - 1] : (wu !== null ? wu * q : null);
+        if (!e) { rows.push({ q: q, name: rest, found: false }); issues.push('Not in the catalogue: ' + rest); return; }
+        var u = unit(e), ok = canAdd(e);
+        if (!ok) issues.push(e.title + ' cannot be bought now (' + (ST[e.status] || e.status) + ')');
+        if (wu !== null && u !== null && Math.abs(wu - u) > .001) issues.push(e.title + ': the order says ' + fmt(wu) + ', the catalogue says ' + fmt(u));
+        if (wl !== null && u !== null && Math.abs(wl - u * q) > .001) issues.push(e.title + ': line total ' + fmt(wl) + ', should be ' + fmt(u * q));
+        rows.push({ q: q, name: [e.code, e.title].filter(Boolean).join('  '), found: true, u: u, sum: u === null ? 0 : u * q, wu: wu, ok: ok });
+        items += u === null ? 0 : u * q;
+      });
+      var zm = /Postage\s*\(([^)]*)\)\s*:\s*\D*(\d+(?:[.,]\d+)?)/i.exec(text), zone = null, post = 0, wpost = null;
+      if (zm) { zone = B.zones.filter(function(z){ return z[0].toLowerCase() === zm[1].trim().toLowerCase(); })[0]; wpost = amt(zm[2]); }
+      if (zone) { post = zone[1]; if (wpost !== null && Math.abs(wpost - post) > .001) issues.push('Postage (' + zone[0] + '): the order says ' + fmt(wpost) + ', it is ' + fmt(post)); }
+      else issues.push(zm ? 'Unknown postage zone: ' + zm[1] : 'No postage zone found in the order');
+      var tm = /^\s*Total\s*:\s*\D*(\d+(?:[.,]\d+)?)/im.exec(text), wt = tm ? amt(tm[1]) : null, total = items + post;
+      if (wt !== null && Math.abs(wt - total) > .001) issues.push('Total: the order says ' + fmt(wt) + ', the catalogue gives ' + fmt(total));
+      return { rows: rows, items: items, post: post, zone: zone ? zone[0] : '', total: total, wt: wt, issues: issues };
+    }
+    $('c-go').addEventListener('click', function(){
+      var R = checkOrder($('c-in').value), out = $('c-out'); out.textContent = '';
+      if (!R.rows.length) { out.appendChild(el('p', 'bag-msg err', 'No item lines found. Paste the whole order text, with lines like "2 x ARM0053 ...".')); return; }
+      var t = el('table', 'bagt'), th = el('thead'), hr = el('tr');
+      ['Item', 'Qty', 'Each', 'Sum'].forEach(function(h, i){ var c = el('th', i > 0 ? 'r' : null, h); hr.appendChild(c); }); th.appendChild(hr); t.appendChild(th);
+      var tb = el('tbody'); R.rows.forEach(function(r){ var tr = el('tr'); tr.appendChild(el('td', 'n', r.name + (r.found ? '' : '  (not found)'))); tr.appendChild(el('td', 'r', String(r.q))); tr.appendChild(el('td', 'r', r.found && r.u !== null ? fmt(r.u) : '\u2014')); tr.appendChild(el('td', 'r', r.found ? fmt(r.sum) : '\u2014')); tb.appendChild(tr); }); t.appendChild(tb); out.appendChild(t);
+      var dl = el('dl', 'tot'); dl.appendChild(el('dt', null, 'Items')); dl.appendChild(el('dd', null, fmt(R.items)));
+      dl.appendChild(el('dt', null, 'Postage' + (R.zone ? ' (' + R.zone + ')' : ''))); dl.appendChild(el('dd', null, fmt(R.post)));
+      dl.appendChild(el('dt', 'g', 'Total to ask')); dl.appendChild(el('dd', 'g', fmt(R.total))); out.appendChild(dl);
+      var v = el('p', 'bag-msg' + (R.issues.length ? ' err' : ''), R.issues.length ? 'DOES NOT MATCH THE CATALOGUE:' : 'OK: every price, the postage and the total match the catalogue.'); out.appendChild(v);
+      if (R.issues.length) { var ul = el('ul', 'bag-msg err'); R.issues.forEach(function(i){ ul.appendChild(el('li', null, i)); }); out.appendChild(ul); }
+      out.appendChild(el('p', 'bag-note', 'Prices are the ones in the catalogue today. Always reply with the total shown here.'));
+    });
+    function showCheck(){ document.title = 'Check an order \u2014 ' + PAGE.browserTitle; $('cat').hidden = true; $('one').hidden = true; $('bagv').hidden = true; $('chk').hidden = false; search.show(false); window.scrollTo(0, 0); }
+
     // ---- one entry: #arm0061 ----
     var curOne = null;
     function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
@@ -581,13 +633,15 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     }
     function route(){
       var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
+      $('chk').hidden = true;
+      if (h === 'check') { showCheck(); return; }
       if (h === 'bag') { showBag(); return; }
       var e = h ? C.filter(function(x){ return slug(x) === h; })[0] : null;
       if (e) showOne(e);
       else { curOne = null; $('one').hidden = true; $('bagv').hidden = true; $('cat').hidden = false; search.show(!!C.length); document.title = PAGE.browserTitle; }
     }
     window.addEventListener('hashchange', route);
-    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && (!$('one').hidden || !$('bagv').hidden) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) location.hash = ''; });
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && (!$('one').hidden || !$('bagv').hidden || !$('chk').hidden) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) location.hash = ''; });
     route();
   } catch (e) {
     console.error(e);
