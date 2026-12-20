@@ -118,18 +118,21 @@ const PAGE = {
 .slot .lk{display:block}
 .slot .tt:hover{-webkit-text-stroke:.45px currentColor}
 .slot .cw{position:relative}
-.slot .plus{position:absolute;right:6px;bottom:6px;width:18px;height:18px;padding:0;background:var(--paper);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);font:400 12px/1 var(--value);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.75}
-.slot .plus::after{content:"";position:absolute;inset:-9px}   /* bigger touch area, same small look */
-.slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);border-color:var(--ink);opacity:1;outline:none}
+.slot .tag{position:absolute;bottom:10px;background:#fbfbf9;color:var(--ink);font:400 11px/1 var(--value);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;border:0;white-space:nowrap}
+.slot .tag.add{left:10px;cursor:pointer}
+.slot .tag.add.off{cursor:default;opacity:.7}
+.slot .tag.pr{right:10px}
+.slot button.tag.add:hover,.slot button.tag.add:focus-visible{background:var(--ink);color:var(--paper);outline:none}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
-.slot .ph.has{background:color-mix(in srgb,var(--ink) 7%,var(--paper))}
+.slot .ph.has{background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
 .slot .ph.has b{display:none}
-.slot .ph img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;display:block}   /* the whole cover, centred, with air on every side */
+.slot .ph img{position:absolute;inset:9% 11% 20% 11%;width:78%;height:71%;object-fit:contain;display:block}   /* the whole cover, centred, with air on every side */
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
-.slot .meta{display:flex;justify-content:space-between;gap:10px;padding:9px 0 0}
-.slot .meta b{font:500 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase}   /* title and author: one typeface; the title carries the weight */
-.slot .meta + .meta{padding-top:2px;font:400 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase;opacity:.55}
-.slot .meta + .meta.pr{margin-top:5px;padding-top:0;border:0;justify-content:flex-start;gap:0;font:400 10px/1.4 var(--value);letter-spacing:.12em;opacity:.5}   /* technical line: format · price, small mono, quiet, no rules */
+.slot .meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0 0}
+.slot .meta .au{font:400 12px/1.35 var(--label);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.slot .meta .no{font:400 11px/1.35 var(--value);letter-spacing:.08em;white-space:nowrap}
+.slot .ttl{font:400 16px/1.3 var(--label);letter-spacing:.02em;padding:4px 0 0}
+.slot .sub{font:400 13px/1.35 var(--label);letter-spacing:.02em;opacity:.5;padding:3px 0 0}
 .slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
 .slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
@@ -211,6 +214,9 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .bform input,.bform select,.bform textarea{font-size:16px}
   .bagt td.n{font-size:13px}
     .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot .tag{font-size:10px;padding:6px 8px;bottom:8px}
+  .slot .tag.add{left:8px}
+  .slot .tag.pr{right:8px}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
   .tbl td.a{min-width:0}
   .tbl td.s a{margin-left:6px}
@@ -390,13 +396,15 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var ph = el('div', 'ph'); if (e.code) ph.appendChild(el('b', null, e.code));
       if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onload = function(){ ph.classList.add('has'); }; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
       lk.appendChild(ph); cw.appendChild(lk);
-      if (canAdd(e)) { var ab = el('button', 'plus', '+'); ab.type = 'button'; ab.title = e.status === 'preorder' ? ST.preorder : 'Add to bag'; ab.setAttribute('aria-label', (e.status === 'preorder' ? 'Preorder ' : 'Add ') + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e); ab.textContent = '\u2713'; ab.classList.add('ok'); setTimeout(function(){ ab.textContent = '+'; ab.classList.remove('ok'); }, 1300); }); cw.appendChild(ab); }
+      // on the cover: the action (left) and the price (right), as small labels
+      if (canAdd(e)) { var lab = '+ ' + (e.status === 'preorder' ? ST.preorder : 'Add'), ab = el('button', 'tag add', lab); ab.type = 'button'; ab.setAttribute('aria-label', (e.status === 'preorder' ? 'Preorder ' : 'Add ') + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e); ab.textContent = 'Added \u2713'; setTimeout(function(){ ab.textContent = lab; }, 1300); }); cw.appendChild(ab); }
+      else if (e.status === 'sold out' || e.status === 'soon') cw.appendChild(el('span', 'tag add off', ST[e.status]));
+      if (e.price && (canAdd(e) || e.status === 'sold out')) cw.appendChild(el('span', 'tag pr', money(e)));
       a.appendChild(cw);
-      var m1 = el('div', 'meta'), t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); m1.appendChild(el('b', null)); m1.firstChild.appendChild(t1); a.appendChild(m1);
-      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || '')); a.appendChild(m2);
-      var pr = e.status === 'sold out' ? ST['sold out'] : e.status === 'soon' ? ST.soon : e.status === 'listen' ? '' : money(e);
-      var tech = [e.format, pr].filter(Boolean).join(' \u00b7 ');
-      if (tech) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, tech)); a.appendChild(m3); }
+      // under it: author and number on one line, the title, then the format and year
+      var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', e.artist || '')); if (e.code) m1.appendChild(el('span', 'no', e.code)); a.appendChild(m1);
+      var t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
+      var sub = [e.format, e.year].filter(Boolean).join(' \u00b7 '); if (sub) a.appendChild(el('div', 'sub', sub));
       slotOf.set(e, a);
     });
 
