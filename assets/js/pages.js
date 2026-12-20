@@ -70,3 +70,11 @@ function buildYears(box, groups){
   window.addEventListener('scroll', mark, { passive: true }); window.addEventListener('resize', mark); mark();
   return { mark: mark };
 }
+
+/* the frame sits in the left column on a wide screen; on a phone it opens in a row right under the chosen line */
+function dockPanel(detail, aside, tr, cols){
+  var old = document.getElementById('in-row'); if (old) old.remove();
+  if (window.matchMedia('(max-width:760px)').matches) { var r = el('tr', 'in-row'); r.id = 'in-row'; var c = el('td'); c.colSpan = cols; c.appendChild(detail); r.appendChild(c); tr.after(r); }
+  else if (detail.parentNode !== aside) aside.appendChild(detail);
+}
+function undockPanel(detail, aside){ var r = document.getElementById('in-row'); if (r) r.remove(); if (detail.parentNode !== aside) aside.appendChild(detail); }
