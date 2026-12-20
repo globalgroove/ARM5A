@@ -65,7 +65,7 @@ const PAGE = {
   formats: ["Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
   columns: { code: "No.", artist: "Author", title: "Title", format: "Format", year: "Year", price: "Price", status: "" },
   statusText: { "available": "Add", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
-  shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on every entry page. "" = none
+  shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on release pages only (not items). "" = none
   bag: {
     orderEmail: "superscooperstudio@gmail.com",   // WHERE ORDERS ARRIVE: your email address. Empty = the "Send" button stays off (copying the order still works)
     subject: "ARM5A order",      // start of the email subject; the order reference follows
@@ -137,8 +137,10 @@ const PAGE = {
 .slot a{color:inherit;text-decoration:none}
 .slot .lk{display:block}
 .slot .tt:hover{-webkit-text-stroke:.45px currentColor}
-.slot .rt{white-space:nowrap;text-align:right}
-.slot .addb{margin-left:8px;font-size:inherit;text-transform:inherit;letter-spacing:inherit}
+.slot .cw{position:relative}
+.slot .plus{position:absolute;right:8px;bottom:8px;width:26px;height:26px;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--ink);font:400 15px/1 var(--value);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.9}
+.slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);opacity:1;outline:none}
+.slot .meta + .meta.pr{padding-top:4px;text-transform:none;letter-spacing:.02em;opacity:1;font-size:12px}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
@@ -204,6 +206,15 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 .one .desc{max-width:520px;margin:16px 0 0;font:400 15px/1.55 var(--label)}
 .one .acts2{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:400 12px/1.4 var(--value)}
 .one .acts2 a{text-decoration:underline;text-underline-offset:3px}
+.one .acts2 .addb{margin:0;font:400 12px/1.4 var(--value)}
+.one .lplay{display:flex;align-items:center;gap:14px;margin:18px 0 0;font:400 12px/1.4 var(--value);border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent);padding:9px 0}
+.one .lplay[hidden]{display:none}
+.one .lplay .pbtn{background:none;border:0;padding:0;font:500 11px/1 var(--value);letter-spacing:.16em;text-transform:uppercase;color:inherit;cursor:pointer;min-width:4.2em;text-align:left}
+.one .lplay .pbtn:hover,.one .lplay .pbtn:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}
+.one .lplay input{flex:1;min-width:0;accent-color:var(--ink);height:14px;margin:0}
+.one .lplay .ptm{white-space:nowrap;opacity:.7;font-size:11px}
+.one .lplay.frame{display:block;padding:0;border:0}
+.one .lplay iframe{width:100%;height:140px;border:0;display:block}
 .one .ship{margin:10px 0 0;font:400 10px/1.5 var(--value);letter-spacing:.04em;opacity:.55}
 .back{display:inline-block;margin:0 0 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule);text-decoration:none}
 .back:hover,.back:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -287,6 +298,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
         <h2 id="o-title"></h2>
         <p class="by" id="o-by"></p>
         <dl class="specs" id="o-specs"></dl>
+        <div class="lplay" id="o-player" hidden></div>
         <div class="acts2" id="o-acts"></div>
         <div class="desc" id="o-text"></div>
         <p class="ship" id="o-ship"></p>
@@ -390,16 +402,16 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       tr.addEventListener('click', function(){ location.hash = '#' + slug(e); });
       tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); location.hash = '#' + slug(e); } });
       rowOf.set(e, tr); nameOf.set(e, { artist: an, title: tn });
-      var a = el('div', 'slot'), lk = el('a', 'lk'); lk.href = '#' + slug(e); lk.setAttribute('aria-label', e.title);
+      var a = el('div', 'slot'), cw = el('div', 'cw'), lk = el('a', 'lk'); lk.href = '#' + slug(e); lk.setAttribute('aria-label', e.title);
       var ph = el('div', 'ph'); if (e.code) ph.appendChild(el('b', null, e.code));
       if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
-      lk.appendChild(ph); a.appendChild(lk);
+      lk.appendChild(ph); cw.appendChild(lk);
+      if (canAdd(e)) { var ab = el('button', 'plus', '+'); ab.type = 'button'; ab.title = e.status === 'preorder' ? ST.preorder : 'Add to bag'; ab.setAttribute('aria-label', (e.status === 'preorder' ? 'Preorder ' : 'Add ') + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e); ab.textContent = '\u2713'; ab.classList.add('ok'); setTimeout(function(){ ab.textContent = '+'; ab.classList.remove('ok'); }, 1300); }); cw.appendChild(ab); }
+      a.appendChild(cw);
       var m1 = el('div', 'meta'), t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); m1.appendChild(el('b', null)); m1.firstChild.appendChild(t1); a.appendChild(m1);
-      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || ''));
-      var rt = el('span', 'rt');
-      if (canAdd(e)) { rt.appendChild(document.createTextNode(money(e))); var ab = el('button', 'addb', '+ ' + (e.status === 'preorder' ? ST.preorder : ST.available)); ab.type = 'button'; ab.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e, ab); }); rt.appendChild(ab); }
-      else rt.textContent = e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? '' : e.status === 'soon' ? ST.soon : money(e);
-      m2.appendChild(rt); a.appendChild(m2);
+      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || '')); a.appendChild(m2);
+      var pr = e.status === 'sold out' ? ST['sold out'] : e.status === 'soon' ? ST.soon : e.status === 'listen' ? '' : [e.format, money(e)].filter(Boolean).join(' \u00b7 ');
+      if (pr) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, pr)); a.appendChild(m3); }
       slotOf.set(e, a);
     });
 
@@ -608,15 +620,37 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     // ---- one entry: #arm0061 ----
     var curOne = null;
     function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
+    // a release with a "listen" address gets a player on its page: a direct audio file (.mp3 .ogg .wav .m4a .flac) plays in the page's own small player; an archive.org item opens in archive.org's embedded player; any other address stays a plain link
+    var oneAudio = null;
+    function stopOne(){ if (oneAudio) { oneAudio.pause(); oneAudio = null; } }
+    function buildPlayer(box, url){
+      var ia = /^https?:\/\/archive\.org\/(?:details|embed)\/([^\/?#]+)/i.exec(url);
+      if (/\.(mp3|ogg|oga|wav|m4a|aac|flac|opus)(\?.*)?$/i.test(url)) {
+        var au = new Audio(); au.preload = 'none'; au.src = url; oneAudio = au;
+        var bt = el('button', 'pbtn', 'Play'); bt.type = 'button';
+        var rg = el('input'); rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'Position'); rg.step = 1;
+        var tm = el('span', 'ptm', '0:00');
+        bt.addEventListener('click', function(){ if (au.paused) au.play(); else au.pause(); });
+        au.addEventListener('play', function(){ bt.textContent = 'Pause'; });
+        au.addEventListener('pause', function(){ bt.textContent = 'Play'; });
+        au.addEventListener('ended', function(){ bt.textContent = 'Play'; rg.value = 0; });
+        au.addEventListener('timeupdate', function(){ if (au.duration) rg.value = Math.round(au.currentTime / au.duration * 1000); tm.textContent = fmtTime(au.currentTime) + (au.duration ? ' / ' + fmtTime(au.duration) : ''); });
+        rg.addEventListener('input', function(){ if (au.duration) au.currentTime = rg.value / 1000 * au.duration; });
+        box.appendChild(bt); box.appendChild(rg); box.appendChild(tm);
+      } else if (ia) {
+        var f = el('iframe'); f.src = 'https://archive.org/embed/' + ia[1]; f.title = 'Player'; f.loading = 'lazy'; f.allow = 'autoplay'; f.setAttribute('frameborder', '0'); box.appendChild(f); box.className = 'lplay frame';
+      } else { var a = el('a', null, ST.listen + ' \u2197'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+    }
     function paintOne(e){
       var ac = $('o-acts'); ac.textContent = '';
       if (canAdd(e)) {
-        var q = find(slug(e)), b = el('button', 'fbtn', '+ ' + (e.status === 'preorder' ? 'Preorder' : 'Add to bag')); b.type = 'button'; b.addEventListener('click', function(){ add(e); });
+        var q = find(slug(e)), b = el('button', 'addb', '+ ' + (e.status === 'preorder' ? 'Preorder' : 'Add to bag')); b.type = 'button'; b.addEventListener('click', function(){ add(e); });
         ac.appendChild(b);
         if (q) { var v = el('a', null, 'In bag (' + q.q + ') \u2014 view bag'); v.href = '#bag'; ac.appendChild(v); }
       }
-      if (e.listen) { var a = el('a', null, ST.listen + ' \u2197'); a.href = e.listen; a.target = '_blank'; a.rel = 'noopener'; ac.appendChild(a); }
-      $('o-ship').textContent = canAdd(e) ? PAGE.shippingNote : '';
+      stopOne(); var pl = $('o-player'); pl.textContent = ''; pl.hidden = true;
+      if (e.listen && typeOf(e) === 'release') { buildPlayer(pl, e.listen); pl.hidden = false; }
+      $('o-ship').textContent = canAdd(e) && typeOf(e) !== 'item' ? PAGE.shippingNote : '';
     }
     function showOne(e){
       curOne = e; document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
@@ -635,7 +669,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       $('chk').hidden = true;
       if (h === 'check') { showCheck(); return; }
       if (h === 'bag') { showBag(); return; }
-      var e = h ? C.filter(function(x){ return slug(x) === h; })[0] : null;
+      var e = h ? C.filter(function(x){ return slug(x) === h; })[0] : null; if (!e) stopOne();
       if (e) showOne(e);
       else { curOne = null; $('one').hidden = true; $('bagv').hidden = true; $('cat').hidden = false; search.show(!!C.length); document.title = PAGE.browserTitle; }
     }
