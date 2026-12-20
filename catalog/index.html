@@ -372,10 +372,9 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function st0(e){ return e.status === 'available' || e.status === 'preorder' || e.status === 'sold out'; }
     function statusCell(e){
       var td = el('td', 's'), st = e.status;
-      function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function(ev){ ev.stopPropagation(); }); return a; }
       if (canAdd(e)) { var b = el('button', 'addb', '+ ' + (st === 'preorder' ? ST.preorder : ST.available)); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
-      else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); if (e.listen) td.appendChild(link(ST.listen, e.listen)); }
-      else if (st === 'listen') { if (e.listen) td.appendChild(link(ST.listen, e.listen)); else td.appendChild(el('span', 'off', ST.listen)); }
+      else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); }
+      else if (st === 'listen') { /* listen link lives on the entry page only */ }
       else td.appendChild(el('span', 'off', ST[st] || st || ''));
       return td;
     }
@@ -399,7 +398,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || ''));
       var rt = el('span', 'rt');
       if (canAdd(e)) { rt.appendChild(document.createTextNode(money(e))); var ab = el('button', 'addb', '+ ' + (e.status === 'preorder' ? ST.preorder : ST.available)); ab.type = 'button'; ab.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e, ab); }); rt.appendChild(ab); }
-      else rt.textContent = e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? ST.listen : e.status === 'soon' ? ST.soon : money(e);
+      else rt.textContent = e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? '' : e.status === 'soon' ? ST.soon : money(e);
       m2.appendChild(rt); a.appendChild(m2);
       slotOf.set(e, a);
     });
