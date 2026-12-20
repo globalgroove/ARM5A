@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- #####################################################################
+     CATALOG PAGE  (catalog/index.html)  -  zines, prints, music releases. Everything for sale.
+     You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
+
+     To add an item: copy one { ... } block in CATALOG, paste it at the end, change the values.
+       code     : catalog number, e.g. "ARM-001"
+       title    : name of the item
+       kind     : "Zine", "Print" or "Release". Items are grouped by kind, in the order of "kinds" below
+       year     : "2026"
+       cover    : picture, relative to the site root, e.g. "assets/img/catalog/arm-001.webp". Square works best. "" = dotted placeholder
+       format   : e.g. "A5, 32 pages, risograph"  /  "A3, screenprint, 2 colours"  /  "Cassette"
+       edition  : e.g. "100"  ("" = not shown)
+       price    : the number only, e.g. "8"
+       status   : "available", "sold out" or "soon"
+       buy      : the payment link of this item (a Stripe Payment Link), e.g. "https://buy.stripe.com/xxxx". "" = no buy link
+       text     : a short description (optional). Simple HTML works, e.g. <em>italic</em>
+     Rules: keep the quotation marks "like this" and the commas at line ends.
+     Covers go in assets/img/catalog/.   Shipping is handled by hand: say so in "shippingNote".
+     ##################################################################### -->
+<script>
+const CATALOG = [
+  /* { code: "ARM-001", title: "", kind: "Zine", year: "2026", cover: "", format: "", edition: "", price: "", status: "available", buy: "", text: "" }, */
+];
+
+const PAGE = {
+  root: "../",                   // path back to the site root (one folder down)
+  theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
+  browserTitle: "ARM5A Catalog",
+  sideTab: "CATALOG",            // text on the vertical tab. "" = no tab
+  kinds: [["Zine", "Zines"], ["Print", "Prints"], ["Release", "Releases"]],   // [ value used in "kind", heading shown in the list ]
+  labels: { title: "Title", code: "Cat. No.", kind: "Kind", year: "Year", format: "Format", edition: "Edition", price: "Price", status: "Status" },
+  buyLabel: "Buy",               // text of the buy link
+  statusText: { "available": "Available", "sold out": "Sold out", "soon": "Soon" },
+  shippingNote: "Shipped by hand from Porto. Postage is added at checkout.",   // line under the buy link. "" = none
+  emptyText: "In preparation"    // shown while the list is empty
+};
+</script>
+<!-- ===================== END OF CONTENT ===================== -->
+
+<title>ARM5A Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<style>
+.detail .buy{display:block;margin:12px 0 0;font:400 11px/1.4 var(--value);letter-spacing:.04em}
+.detail .buy a{text-decoration:underline;text-underline-offset:3px}
+.detail .buy .off{opacity:.55}
+.detail .ship{margin:4px 0 0;font:400 10px/1.5 var(--value);letter-spacing:.04em;opacity:.55}
+.list td.q{opacity:.7}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+  <nav class="site" id="site"></nav>
+  <div class="tabs-side" id="tabs-side"></div>
+  <h1 class="sr">Catalog</h1>
+  <div class="cols">
+    <aside id="aside">
+      <div class="detail" id="detail" hidden>
+        <button type="button" class="close" id="d-close" aria-label="Close">&times;</button>
+        <div class="poster" id="d-poster"><img id="d-img" alt="" hidden></div>
+        <div class="body">
+          <dl class="specs" id="d-specs"></dl>
+          <div id="d-text"></div>
+          <div class="buy" id="d-buy"></div>
+          <p class="ship" id="d-ship"></p>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <table class="list" id="list"><tbody id="rows"></tbody></table>
+      <p class="empty" id="empty" hidden></p>
+    </main>
+  </div>
+</div>
+<div id="sc"></div>
+
+<script src="../assets/js/pages.js"></script>
+<script>
+(function(){
+  applyTheme(PAGE.theme);
+  document.title = PAGE.browserTitle;
+  buildSite(PAGE.root, 'catalog/', PAGE.sideTab);
+
+  var rows = $('rows'), detail = $('detail'), img = $('d-img'), poster = $('d-poster'), cur = null, items = [];
+  var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
+
+  // group by kind, in the order of PAGE.kinds; kinds not listed follow at the end
+  var order = PAGE.kinds.map(function(k){ return k[0]; });
+  CATALOG.forEach(function(it){ if (order.indexOf(it.kind) < 0) order.push(it.kind); });
+  var heads = {}; PAGE.kinds.forEach(function(k){ heads[k[0]] = k[1]; });
+
+  if (!CATALOG.length) { var em = $('empty'); em.hidden = !PAGE.emptyText; em.textContent = PAGE.emptyText; $('list').hidden = true; }
+
+  order.forEach(function(kind){
+    var group = CATALOG.filter(function(it){ return it.kind === kind; });
+    if (!group.length) return;
+    var g = el('tr', 'grp'); var gh = el('th', '', heads[kind] || kind); gh.colSpan = 2; g.appendChild(gh); rows.appendChild(g);
+    group.forEach(function(it){
+      var tr = el('tr', 'it'), th = el('th'), b = el('button', 'ev', it.title); b.type = 'button';
+      th.appendChild(b); th.appendChild(el('span', 'pl', [it.code, it.format].filter(Boolean).join(' · ')));
+      var td = el('td', '', it.year || ''); tr.appendChild(th); tr.appendChild(td);
+      tr.addEventListener('click', function(){ open(it, tr); });
+      b.addEventListener('click', function(e){ e.stopPropagation(); open(it, tr); });
+      rows.appendChild(tr); items.push({ it: it, tr: tr });
+    });
+  });
+
+  function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', '', label)); dl.appendChild(el('dd', cls || '', value)); }
+
+  function open(it, tr){
+    cur = it;
+    items.forEach(function(x){ x.tr.classList.toggle('on', x.it === it); });
+    var L = PAGE.labels, dl = $('d-specs'); dl.innerHTML = '';
+    spec(dl, L.title, it.title); spec(dl, L.code, it.code); spec(dl, L.kind, it.kind); spec(dl, L.format, it.format);
+    spec(dl, L.edition, it.edition); spec(dl, L.price, it.price); spec(dl, L.year, it.year, 'q');
+    spec(dl, L.status, PAGE.statusText[it.status] || it.status);
+    if (it.cover) { img.hidden = false; img.alt = it.title; img.src = PAGE.root + it.cover; img.onload = function(){ poster.style.setProperty('--ar', img.naturalWidth + '/' + img.naturalHeight); }; img.onerror = function(){ img.hidden = true; }; }
+    else { img.hidden = true; poster.style.setProperty('--ar', '1/1'); }
+    var tx = $('d-text'); tx.innerHTML = ''; if (it.text) { var p = el('p'); p.innerHTML = it.text; tx.appendChild(p); }
+    var buy = $('d-buy'); buy.innerHTML = '';
+    if (it.status === 'available' && it.buy) { var a = el('a', '', PAGE.buyLabel + ' \u2197'); a.href = it.buy; a.target = '_blank'; a.rel = 'noopener'; buy.appendChild(a); }
+    else if (it.status === 'sold out') buy.appendChild(el('span', 'off', PAGE.statusText['sold out'] || 'Sold out'));
+    else if (it.status === 'soon') buy.appendChild(el('span', 'off', PAGE.statusText['soon'] || 'Soon'));
+    $('d-ship').textContent = (it.status === 'available' && it.buy) ? PAGE.shippingNote : '';
+    detail.hidden = false;
+    // phone: the frame sits right under the row; wide: it stays in the left column
+    if (narrow()) { var inRow = document.getElementById('in-row'); if (inRow) inRow.remove(); inRow = el('tr', 'in-row'); inRow.id = 'in-row'; var c = el('td'); c.colSpan = 2; c.appendChild(detail); inRow.appendChild(c); tr.after(inRow); }
+    else if (detail.parentNode !== $('aside')) { $('aside').appendChild(detail); var r = document.getElementById('in-row'); if (r) r.remove(); }
+  }
+  $('d-close').addEventListener('click', function(){ detail.hidden = true; cur = null; items.forEach(function(x){ x.tr.classList.remove('on'); }); if (narrow()) { var r = document.getElementById('in-row'); if (r) r.remove(); $('aside').appendChild(detail); } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !detail.hidden) $('d-close').click(); });
+  if (items.length && !narrow()) open(items[0].it, items[0].tr);   // wide: the first item is open
+})();
+</script>
+</body>
+</html>
