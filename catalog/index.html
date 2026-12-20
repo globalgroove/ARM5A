@@ -6,7 +6,7 @@
 
 <!-- #####################################################################
      CATALOG PAGE  (catalog/index.html)  -  everything for sale: music releases, zines, prints, apparel, goods.
-     Built on the catalogue of year0001.com: one numbered catalogue, "Releases" and "Items" tabs, sort, filter, search,
+     Built on the catalogue of year0001.com: one numbered catalogue, one list (Type, Format and Show are filters), sort, search,
      and two looks (a plain text list or covers). Sort is hidden for now (PAGE.showSort). The address keeps the choices, e.g.  catalog/?sort=number&look=text&view=items
      You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
 
@@ -37,20 +37,6 @@
 const CATALOG = [
   { code: "", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "", featured: false, text: "Comic book." },
   { code: "", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "", price: "10", status: "available", listen: "", cover: "", featured: false, text: "Zine, colour." },
-  /* ---- fictional entries (proof of concept) ---- */
-  { code: "ARM0060", artist: "Nuno Pelágio", title: "Ferrugem Maré", type: "Release", format: "Cassette", year: "2026", price: "9", status: "preorder", listen: "", cover: "", featured: false, text: "" },
-  { code: "ARM0059", artist: "Ana Bruma", title: "Maré", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
-  { code: "ARM0058", artist: "Ferro Velho Sound System", title: "Zumbido", type: "Release", format: "Vinyl", year: "2026", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
-  { code: "ARM0057", artist: "Lodo", title: "Corrente", type: "Release", format: "Vinyl", year: "2026", price: "", status: "listen", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
-  { code: "ARM0053", artist: "Canto Mudo", title: "Eco Lodo", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0051", artist: "Salina", title: "Cal Brasa (zine)", type: "Item", format: "Zine", year: "2026", price: "12", status: "sold out", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0044", artist: "Maré Seca", title: "Corrente Poeira", type: "Item", format: "Goods", year: "2025", price: "9", status: "available", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0042", artist: "Maré Seca", title: "Sal", type: "Release", format: "Cassette", year: "2025", price: "13", status: "sold out", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0040", artist: "Os Rapazes do Cais", title: "Brasa Sombra", type: "Release", format: "Vinyl", year: "2025", price: "30", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0036", artist: "Lodo", title: "Antena T-shirt", type: "Item", format: "Apparel", year: "2024", price: "33", status: "available", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0032", artist: "Os Rapazes do Cais", title: "Fio (print)", type: "Item", format: "Print", year: "2024", price: "25", status: "preorder", listen: "", cover: "", featured: true, text: "" },
-  { code: "ARM0026", artist: "Praia Fantasma", title: "Corrente", type: "Release", format: "CD", year: "2024", price: "16", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
-  { code: "ARM0018", artist: "Praia Fantasma", title: "Eco Fio", type: "Release", format: "Cassette", year: "2023", price: "11", status: "available", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
 ];
 
 const PAGE = {
@@ -60,7 +46,6 @@ const PAGE = {
   sideTab: "CATALOG",            // text on the vertical tab. "" = no tab
   title: "ARM5A catalogue",
   currency: "\u20ac",           // shown before every price
-  tabs: { release: "Releases", item: "Items" },
   showSort: false,               // true shows Sort (Featured / Latest / Catalogue no.) in the controls
   formats: ["Vinyl", "CD", "Cassette", "Zine", "Comic book", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
   columns: { code: "No.", artist: "Author", title: "Title", format: "Format", year: "Year", price: "Price", status: "" },
@@ -89,12 +74,7 @@ const PAGE = {
 .head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
 .head p{margin:0;font:400 12px var(--value);opacity:.7}
 /* controls: the tabs (the two parts of the catalogue) on the left; look and filter, boxed, on the right */
-.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;margin:0 0 14px}
-.tabs{display:flex;gap:22px}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 4px;margin:0 0 -1px;font:500 13px/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--rule);cursor:pointer}
-.tabs button i{font:400 10px var(--value);font-style:normal;letter-spacing:.04em;margin-left:6px;vertical-align:1px}
-.tabs button:hover,.tabs button:focus-visible{color:var(--ink)}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:12px 28px;margin:0 0 14px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
 .ctl .cg{display:flex;align-items:center;gap:9px}
 .ctl .lbl{font:400 10px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
@@ -113,7 +93,7 @@ const PAGE = {
 .grpc button{background:none;border:0;padding:1px 0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
 .grpc button:hover,.grpc button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .grpc button[aria-pressed=true]{color:var(--ink);font-weight:700}
-.fpanel{border:1px solid var(--ink);margin:0 0 16px;padding:14px 16px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 56px;align-items:start;font:400 12px/1.5 var(--value)}
+.fpanel{border:1px solid var(--ink);margin:0 0 16px;padding:14px 16px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 56px;align-items:start;font:400 12px/1.5 var(--value)}
 .fpanel[hidden]{display:none}
 .fpanel h3{margin:0 0 6px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
 .fpanel label{display:flex;gap:7px;align-items:baseline;cursor:pointer;padding:1px 0}
@@ -224,8 +204,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .bform{grid-template-columns:minmax(0,1fr)}
   .bform input,.bform select,.bform textarea{font-size:16px}
   .bagt td.n{font-size:13px}
-  .tabs{gap:18px}
-  .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
   .tbl td.a{min-width:0}
   .tbl td.s a{margin-left:6px}
@@ -240,7 +219,6 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   <section id="cat">
     <div class="head"><h1 id="h-title"></h1><p id="h-stats"></p></div>
     <div class="bar">
-      <div class="tabs" id="tabs" role="tablist"></div>
       <div class="ctl" id="ctl">
         <div class="cg sortg" id="sortg" hidden><div class="seg"><button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">No.</button></div></div>
         <div class="cg"><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
@@ -249,6 +227,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     </div>
     <div class="fpanel" id="fpanel" hidden>
       <div><h3>Show</h3><label><input type="radio" name="stock" value="0"> All <i id="n-all"></i></label><label><input type="radio" name="stock" value="1"> In stock <i id="n-stock"></i></label></div>
+      <div><h3>Type</h3><label><input type="radio" name="type" value=""> All <i id="t-all"></i></label><label><input type="radio" name="type" value="release"> Releases <i id="t-release"></i></label><label><input type="radio" name="type" value="item"> Items <i id="t-item"></i></label></div>
       <div><h3>Format</h3><div class="fmt" id="f-format"></div></div>
       <div class="act2 grpc"><button type="button" id="f-clear">Clear</button><button type="button" id="f-show">Show</button></div>
     </div>
@@ -315,7 +294,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     document.title = PAGE.browserTitle;
     buildSite(PAGE.root, 'catalog/', PAGE.sideTab);
     var C = CATALOG, ST = PAGE.statusText, CUR = PAGE.currency;
-    var state = { view: 'release', sort: 'featured', look: 'text', stock: 0, formats: [] };
+    var state = { view: '', sort: 'featured', look: 'text', stock: 0, formats: [] };
     $('sortg').hidden = !PAGE.showSort;
     var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
 
@@ -331,17 +310,16 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     // ---- the address keeps the choices ----
     function readURL(){
       var q = new URLSearchParams(location.search);
-      if (q.get('view') === 'items') state.view = 'item';
+      if (q.get('type') === 'items') state.view = 'item'; else if (q.get('type') === 'releases') state.view = 'release';
       if (['featured', 'latest', 'number'].indexOf(q.get('sort')) > -1) state.sort = q.get('sort');
       if (q.get('look') === 'covers') state.look = 'covers';
       state.stock = q.get('stock') === '1' ? 1 : 0;
       state.formats = q.getAll('format');
-      var fv = C.filter(function(e){ return e.format === state.formats[0]; })[0]; if (fv && q.get('view') !== 'items') state.view = typeOf(fv);
       return q.get('q') || '';
     }
     function writeURL(){
       var q = new URLSearchParams();
-      if (state.view === 'item') q.set('view', 'items');
+      if (state.view) q.set('type', state.view === 'item' ? 'items' : 'releases');
       if (state.sort !== 'featured') q.set('sort', state.sort);
       if (state.look !== 'text') q.set('look', state.look);
       if (state.stock) q.set('stock', '1');
@@ -427,7 +405,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function visible(except){
       var terms = search.terms();
       return C.filter(function(e){
-        if (except !== 'format' && typeOf(e) !== state.view) return false;
+        if (state.view && typeOf(e) !== state.view) return false;
         if (state.stock && !inStock(e)) return false;
         if (except !== 'format' && state.formats.length && state.formats.indexOf(e.format) < 0) return false;
         return terms.every(function(t){ return hayOf.get(e).indexOf(t) > -1; });
@@ -449,28 +427,23 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       list.forEach(function(e){ rows.appendChild(rowOf.get(e)); slots.appendChild(slotOf.get(e)); var n = nameOf.get(e); hit(n.title, e.title, terms); hit(n.artist, e.artist, terms); });
       none.hidden = shown > 0; nt.textContent = C.length ? 'No results' : PAGE.emptyText; rows.appendChild(none);
       search.count(shown);
-      // tabs with their counts, controls, stats
-      var tabs = $('tabs'); tabs.textContent = '';
-      ['release', 'item'].forEach(function(v){
-        var b = el('button', null, PAGE.tabs[v]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', state.view === v);
-        b.appendChild(el('i', null, String(C.filter(function(e){ return typeOf(e) === v; }).length)));
-        b.addEventListener('click', function(){ state.view = v; state.formats = []; update(); });
-        tabs.appendChild(b);
-      });
+      // controls, stats
       [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.setAttribute('aria-pressed', b.dataset.s === state.sort); });
-      var nf = (state.stock ? 1 : 0) + state.formats.length, fn = $('f-n'); fn.hidden = !nf; fn.textContent = nf;
+      var nf = (state.stock ? 1 : 0) + (state.view ? 1 : 0) + state.formats.length, fn = $('f-n'); fn.hidden = !nf; fn.textContent = nf;
       [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.setAttribute('aria-pressed', b.dataset.l === state.look); });
       $('out').className = 'v-' + state.look;
       var n = C.length, items = C.filter(function(e){ return typeOf(e) === 'item'; }).length, stock = C.filter(inStock).length;
-      $('h-stats').textContent = n ? n + ' catalogue ' + (n === 1 ? 'number' : 'numbers') + ' \u00b7 ' + items + (items === 1 ? ' item' : ' items') + ' \u00b7 ' + stock + ' in stock' : '';
+      $('h-stats').textContent = n ? n + (n === 1 ? ' entry' : ' entries') + ' \u00b7 ' + stock + ' in stock' : '';
       buildFilter(); writeURL();
     }
 
     // ---- filter panel: Show and Format, each with "All" and counts ----
     function buildFilter(){
-      var inTab = C.filter(function(e){ return typeOf(e) === state.view; });
+      var inTab = C.filter(function(e){ return !state.view || typeOf(e) === state.view; });
       $('n-all').textContent = inTab.length; $('n-stock').textContent = inTab.filter(inStock).length;
+      $('t-all').textContent = C.length; $('t-release').textContent = C.filter(function(e){ return typeOf(e) === 'release'; }).length; $('t-item').textContent = C.filter(function(e){ return typeOf(e) === 'item'; }).length;
       [].forEach.call(document.getElementsByName('stock'), function(r){ r.checked = (+r.value) === state.stock; });
+      [].forEach.call(document.getElementsByName('type'), function(r){ r.checked = r.value === state.view; });
       var box = $('f-format'); box.textContent = '';
       var pool = visible('format'), formats = PAGE.formats.slice();
       C.forEach(function(e){ if (e.format && formats.indexOf(e.format) < 0) formats.push(e.format); });
@@ -478,14 +451,11 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
         var l = el('label', zero ? 'z' : null), i = el('input'); i.type = 'checkbox'; i.checked = checked; i.addEventListener('change', function(){ onchange(i.checked); });
         l.appendChild(i); l.appendChild(document.createTextNode(label)); l.appendChild(el('i', null, String(count))); box.appendChild(l);
       }
-      row('All', pool.filter(function(e){ return typeOf(e) === state.view; }).length, !state.formats.length, false, function(){ state.formats = []; update(); });
+      row('All', pool.length, !state.formats.length, false, function(){ state.formats = []; update(); });
       formats.forEach(function(v){
         var c = pool.filter(function(e){ return e.format === v; }).length;
         row(v, c, state.formats.indexOf(v) > -1, !c, function(on){
           var at = state.formats.indexOf(v); if (on && at < 0) state.formats.push(v); if (!on && at > -1) state.formats.splice(at, 1);
-          var any = C.filter(function(e){ return e.format === v; })[0];
-          if (on && any && typeOf(any) !== state.view) { state.view = typeOf(any); state.formats = [v]; }   // a format of the other tab: go to that tab
-          else state.formats = state.formats.filter(function(f){ var x = C.filter(function(e){ return e.format === f; })[0]; return !x || typeOf(x) === state.view; });
           update();
         });
       });
@@ -493,9 +463,10 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     }
     function update(keepPanel){ render(); }
     [].forEach.call(document.getElementsByName('stock'), function(r){ r.addEventListener('change', function(){ state.stock = +r.value; update(); }); });
+    [].forEach.call(document.getElementsByName('type'), function(r){ r.addEventListener('change', function(){ state.view = r.value; update(); }); });
     $('f-open').addEventListener('click', function(){ var o = $('fpanel').hidden; $('fpanel').hidden = !o; $('f-open').setAttribute('aria-expanded', o); });
     $('f-show').addEventListener('click', function(){ $('fpanel').hidden = true; $('f-open').setAttribute('aria-expanded', 'false'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    $('f-clear').addEventListener('click', function(){ state.stock = 0; state.formats = []; if (search.terms().length) search.clear(); else update(); });
+    $('f-clear').addEventListener('click', function(){ state.stock = 0; state.view = ''; state.formats = []; if (search.terms().length) search.clear(); else update(); });
     [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.addEventListener('click', function(){ state.sort = b.dataset.s; update(); }); });
     [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.addEventListener('click', function(){ state.look = b.dataset.l; update(); }); });
 
@@ -503,7 +474,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     var q0 = readURL();
     $('h-title').textContent = PAGE.title;
     if (!C.length) search.show(false);
-    if (state.formats.length || state.stock) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
+    if (state.formats.length || state.stock || state.view) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
     if (q0) search.set(q0); else update();
 
     // ---- the bag page: #bag ----
