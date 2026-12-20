@@ -11,7 +11,7 @@
      You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
 
      To add an entry: copy one { ... } block in CATALOG, paste it at the top (newest first), change the values.
-       code     : catalogue number, e.g. "ARM0061". Releases and items share one numbering
+       code     : catalogue number, e.g. "ARM-003". Releases and items share one numbering
        artist   : author or maker (shown as "Author") ("" = none)
        title    : title of the entry
        type     : "Release" (music) or "Item" (zines, prints, apparel, goods). Decides the tab
@@ -35,8 +35,8 @@
      ##################################################################### -->
 <script>
 const CATALOG = [
-  { code: "", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "", featured: false, text: "Comic book." },
-  { code: "", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "", price: "10", status: "available", listen: "", cover: "", featured: false, text: "Zine, colour." },
+  { code: "ARM-001", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "", featured: false, text: "Comic book." },
+  { code: "ARM-002", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "", featured: false, text: "Zine, colour." },
 ];
 
 const PAGE = {
@@ -575,7 +575,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     }
     $('c-go').addEventListener('click', function(){
       var R = checkOrder($('c-in').value), out = $('c-out'); out.textContent = '';
-      if (!R.rows.length) { out.appendChild(el('p', 'bag-msg err', 'No item lines found. Paste the whole order text, with lines like "2 x ARM0053 ...".')); return; }
+      if (!R.rows.length) { out.appendChild(el('p', 'bag-msg err', 'No item lines found. Paste the whole order text, with lines like "2 x ARM-001 ...".')); return; }
       var t = el('table', 'bagt'), th = el('thead'), hr = el('tr');
       ['Item', 'Qty', 'Each', 'Sum'].forEach(function(h, i){ var c = el('th', i > 0 ? 'r' : null, h); hr.appendChild(c); }); th.appendChild(hr); t.appendChild(th);
       var tb = el('tbody'); R.rows.forEach(function(r){ var tr = el('tr'); tr.appendChild(el('td', 'n', r.name + (r.found ? '' : '  (not found)'))); tr.appendChild(el('td', 'r', String(r.q))); tr.appendChild(el('td', 'r', r.found && r.u !== null ? fmt(r.u) : '\u2014')); tr.appendChild(el('td', 'r', r.found ? fmt(r.sum) : '\u2014')); tb.appendChild(tr); }); t.appendChild(tb); out.appendChild(t);
