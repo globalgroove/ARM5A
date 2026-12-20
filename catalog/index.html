@@ -118,8 +118,9 @@ const PAGE = {
 .slot .lk{display:block}
 .slot .tt:hover{-webkit-text-stroke:.45px currentColor}
 .slot .cw{position:relative}
-.slot .plus{position:absolute;right:8px;bottom:8px;width:26px;height:26px;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--ink);font:400 15px/1 var(--value);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.9}
-.slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);opacity:1;outline:none}
+.slot .plus{position:absolute;right:6px;bottom:6px;width:18px;height:18px;padding:0;background:var(--paper);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);font:400 12px/1 var(--value);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.75}
+.slot .plus::after{content:"";position:absolute;inset:-9px}   /* bigger touch area, same small look */
+.slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);border-color:var(--ink);opacity:1;outline:none}
 .slot .meta + .meta.pr{padding-top:4px;text-transform:none;letter-spacing:.02em;opacity:1;font-size:12px}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph.has{background:color-mix(in srgb,var(--ink) 7%,var(--paper))}
