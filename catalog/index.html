@@ -7,7 +7,7 @@
 <!-- #####################################################################
      CATALOG PAGE  (catalog/index.html)  -  everything for sale: music releases, zines, prints, apparel, goods.
      Built on the catalogue of year0001.com: one numbered catalogue, "Releases" and "Items" tabs, sort, filter, search,
-     and two looks (a plain text list or covers). The address keeps the choices, e.g.  catalog/?sort=number&look=text&view=items
+     and two looks (a plain text list or covers). Sort is hidden for now (PAGE.showSort). The address keeps the choices, e.g.  catalog/?sort=number&look=text&view=items
      You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
 
      To add an entry: copy one { ... } block in CATALOG, paste it at the top (newest first), change the values.
@@ -105,6 +105,8 @@ const PAGE = {
   title: "ARM5A catalogue and shop",
   currency: "\u20ac",           // shown before every price
   tabs: { release: "Releases", item: "Items" },
+  showSort: false,               // true shows Sort (Featured / Latest / Catalogue no.) in the controls
+  formats: ["Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
   columns: { code: "No.", artist: "Artist", title: "Title", format: "Format", year: "Year", status: "" },
   statusText: { "available": "Buy", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
   shippingNote: "Shipped by hand from Porto. Postage is added at checkout.",   // on every entry page. "" = none
@@ -122,24 +124,40 @@ const PAGE = {
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 14px}
 .head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
 .head p{margin:0;font:400 12px var(--value);opacity:.7}
-/* controls: tabs, sort, look, filter. Small grey type, the chosen one turns black */
-.bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 28px;margin:0 0 12px}
+/* controls: the tabs (the two parts of the catalogue) on the left; look and filter, boxed, on the right */
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;margin:0 0 14px}
+.tabs{display:flex;gap:26px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:0 0 4px;margin:0 0 -1px;font:500 18px/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--rule);cursor:pointer}
+.tabs button i{font:400 11px var(--value);font-style:normal;letter-spacing:.04em;margin-left:7px;vertical-align:2px}
+.tabs button:hover,.tabs button:focus-visible{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.ctl .cg{display:flex;align-items:center;gap:9px}
+.ctl .lbl{font:400 10px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button,.fbtn{background:var(--paper);color:var(--ink);border:0;margin:0;padding:6px 12px;font:500 11px/1 var(--value);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button:hover,.seg button:focus-visible,.fbtn:hover,.fbtn:focus-visible{background:var(--hover);color:var(--paper)}
+.seg button[aria-pressed=true],.fbtn[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.fbtn{border:1px solid var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 14px}
+.fbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.fbtn b{font:500 10px/1 var(--value);background:var(--ink);color:var(--paper);padding:2px 5px}
+.fbtn[aria-expanded=true] b{background:var(--paper);color:var(--ink)}
+.fbtn b[hidden]{display:none}
+.sortg[hidden]{display:none}
 .grpc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
-.grpc .lbl{opacity:.75}
 .grpc button{background:none;border:0;padding:1px 0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
 .grpc button:hover,.grpc button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.grpc button[aria-pressed=true],.grpc button[aria-selected=true]{color:var(--ink);font-weight:700}
-.tabs button{font-size:13px;letter-spacing:.14em}
-.tabs button i{font-style:normal;font-size:10px;margin-left:5px;opacity:.7;font-weight:400}
-.fpanel{border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent);margin:0 0 14px;padding:10px 0 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 40px;align-items:start;font:400 12px/1.5 var(--value)}
+.grpc button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.fpanel{border:1px solid var(--ink);margin:0 0 16px;padding:14px 16px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 56px;align-items:start;font:400 12px/1.5 var(--value)}
 .fpanel[hidden]{display:none}
-.fpanel h3{margin:0 0 5px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.fpanel h3{margin:0 0 6px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
 .fpanel label{display:flex;gap:7px;align-items:baseline;cursor:pointer;padding:1px 0}
-.fpanel label i{font-style:normal;opacity:.55;margin-left:auto;padding-left:12px}
+.fpanel label i{font-style:normal;opacity:.55;margin-left:auto;padding-left:14px}
+.fpanel label.z{opacity:.45}
 .fpanel input{accent-color:var(--ink);margin:0}
-.fpanel .art{column-width:190px;column-gap:24px;max-height:170px;overflow:auto;padding-right:6px}
-.fpanel .art label{break-inside:avoid}
-.fpanel .act2{grid-column:1/-1;display:flex;gap:18px;align-items:baseline}
+.fpanel .fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 28px}
+.fpanel .act2{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);padding-top:10px}
 .fpanel .act2 button{background:none;border:0;padding:0;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* the list */
 .tbl td.t .ar{display:block;font:400 11px/1.3 var(--value);letter-spacing:.04em;text-transform:none;opacity:.7}
@@ -182,6 +200,8 @@ const PAGE = {
 .back:hover,.back:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){
   .fpanel{grid-template-columns:minmax(0,1fr)}
+  .tabs button{font-size:16px}
+  .tabs{gap:18px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
   .tbl td.a{min-width:0}
@@ -197,19 +217,16 @@ const PAGE = {
   <section id="cat">
     <div class="head"><h1 id="h-title"></h1><p id="h-stats"></p></div>
     <div class="bar">
-      <div class="grpc tabs" id="tabs" role="tablist"></div>
-      <div class="grpc" id="ctl">
-        <span class="lbl">Sort</span>
-        <button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">Catalogue no.</button>
-        <span class="lbl">Look</span>
-        <button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button>
-        <button type="button" id="f-open" aria-expanded="false" aria-controls="fpanel">Filter</button>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="ctl" id="ctl">
+        <div class="cg sortg" id="sortg" hidden><span class="lbl">Sort</span><div class="seg"><button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">No.</button></div></div>
+        <div class="cg"><span class="lbl">Look</span><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
+        <button type="button" class="fbtn" id="f-open" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3 H13 M3.5 7 H10.5 M6 11 H8"/></svg>Filter<b id="f-n" hidden></b></button>
       </div>
     </div>
     <div class="fpanel" id="fpanel" hidden>
-      <div><h3>Show</h3><label><input type="radio" name="stock" value="0"> Everything</label><label><input type="radio" name="stock" value="1"> In stock <i id="n-stock"></i></label></div>
-      <div><h3>Format</h3><div id="f-format"></div></div>
-      <div><h3>Artist</h3><div class="art" id="f-artist"></div></div>
+      <div><h3>Show</h3><label><input type="radio" name="stock" value="0"> All <i id="n-all"></i></label><label><input type="radio" name="stock" value="1"> In stock <i id="n-stock"></i></label></div>
+      <div><h3>Format</h3><div class="fmt" id="f-format"></div></div>
       <div class="act2 grpc"><button type="button" id="f-clear">Clear</button><button type="button" id="f-show">Show</button></div>
     </div>
     <div id="out" class="v-text">
@@ -242,7 +259,8 @@ const PAGE = {
     document.title = PAGE.browserTitle;
     buildSite(PAGE.root, 'catalog/', PAGE.sideTab);
     var C = CATALOG, ST = PAGE.statusText, CUR = PAGE.currency;
-    var state = { view: 'release', sort: 'featured', look: 'text', stock: 0, formats: [], artists: [] };
+    var state = { view: 'release', sort: 'featured', look: 'text', stock: 0, formats: [] };
+    $('sortg').hidden = !PAGE.showSort;
     var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
 
     function slug(e){ return String(e.code || e.title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -261,7 +279,8 @@ const PAGE = {
       if (['featured', 'latest', 'number'].indexOf(q.get('sort')) > -1) state.sort = q.get('sort');
       if (q.get('look') === 'covers') state.look = 'covers';
       state.stock = q.get('stock') === '1' ? 1 : 0;
-      state.formats = q.getAll('format'); state.artists = q.getAll('artist');
+      state.formats = q.getAll('format');
+      var fv = C.filter(function(e){ return e.format === state.formats[0]; })[0]; if (fv && q.get('view') !== 'items') state.view = typeOf(fv);
       return q.get('q') || '';
     }
     function writeURL(){
@@ -270,7 +289,7 @@ const PAGE = {
       if (state.sort !== 'featured') q.set('sort', state.sort);
       if (state.look !== 'text') q.set('look', state.look);
       if (state.stock) q.set('stock', '1');
-      state.formats.forEach(function(f){ q.append('format', f); }); state.artists.forEach(function(a){ q.append('artist', a); });
+      state.formats.forEach(function(f){ q.append('format', f); });
       var t = search.terms().join(' '); if (t) q.set('q', t);
       var s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
     }
@@ -323,10 +342,9 @@ const PAGE = {
     function visible(except){
       var terms = search.terms();
       return C.filter(function(e){
-        if (typeOf(e) !== state.view) return false;
+        if (except !== 'format' && typeOf(e) !== state.view) return false;
         if (state.stock && !inStock(e)) return false;
         if (except !== 'format' && state.formats.length && state.formats.indexOf(e.format) < 0) return false;
-        if (except !== 'artist' && state.artists.length && state.artists.indexOf(e.artist) < 0) return false;
         return terms.every(function(t){ return hayOf.get(e).indexOf(t) > -1; });
       });
     }
@@ -351,10 +369,11 @@ const PAGE = {
       ['release', 'item'].forEach(function(v){
         var b = el('button', null, PAGE.tabs[v]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', state.view === v);
         b.appendChild(el('i', null, String(C.filter(function(e){ return typeOf(e) === v; }).length)));
-        b.addEventListener('click', function(){ state.view = v; state.formats = []; state.artists = []; update(); });
+        b.addEventListener('click', function(){ state.view = v; state.formats = []; update(); });
         tabs.appendChild(b);
       });
       [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.setAttribute('aria-pressed', b.dataset.s === state.sort); });
+      var nf = (state.stock ? 1 : 0) + state.formats.length, fn = $('f-n'); fn.hidden = !nf; fn.textContent = nf;
       [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.setAttribute('aria-pressed', b.dataset.l === state.look); });
       $('out').className = 'v-' + state.look;
       var n = C.length, items = C.filter(function(e){ return typeOf(e) === 'item'; }).length, stock = C.filter(inStock).length;
@@ -362,31 +381,36 @@ const PAGE = {
       buildFilter(); writeURL();
     }
 
-    // ---- filter panel: Show, Format, Artist, with counts ----
+    // ---- filter panel: Show and Format, each with "All" and counts ----
     function buildFilter(){
       var inTab = C.filter(function(e){ return typeOf(e) === state.view; });
-      $('n-stock').textContent = inTab.filter(inStock).length;
+      $('n-all').textContent = inTab.length; $('n-stock').textContent = inTab.filter(inStock).length;
       [].forEach.call(document.getElementsByName('stock'), function(r){ r.checked = (+r.value) === state.stock; });
-      function group(box, key, values, chosen){
-        box.textContent = '';
-        var pool = visible(key);
-        values.forEach(function(v){
-          var c = pool.filter(function(e){ return e[key === 'format' ? 'format' : 'artist'] === v; }).length;
-          var l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = chosen.indexOf(v) > -1;
-          i.addEventListener('change', function(){ var k = key === 'format' ? 'formats' : 'artists', at = state[k].indexOf(v); if (i.checked && at < 0) state[k].push(v); if (!i.checked && at > -1) state[k].splice(at, 1); update(true); });
-          l.appendChild(i); l.appendChild(document.createTextNode(v)); l.appendChild(el('i', null, String(c))); box.appendChild(l);
-        });
+      var box = $('f-format'); box.textContent = '';
+      var pool = visible('format'), formats = PAGE.formats.slice();
+      C.forEach(function(e){ if (e.format && formats.indexOf(e.format) < 0) formats.push(e.format); });
+      function row(label, count, checked, zero, onchange, radio){
+        var l = el('label', zero ? 'z' : null), i = el('input'); i.type = 'checkbox'; i.checked = checked; i.addEventListener('change', function(){ onchange(i.checked); });
+        l.appendChild(i); l.appendChild(document.createTextNode(label)); l.appendChild(el('i', null, String(count))); box.appendChild(l);
       }
-      function uniq(k){ var o = []; inTab.forEach(function(e){ if (e[k] && o.indexOf(e[k]) < 0) o.push(e[k]); }); return o; }
-      group($('f-format'), 'format', uniq('format').sort(), state.formats);
-      group($('f-artist'), 'artist', uniq('artist').sort(function(a, b){ return a.localeCompare(b); }), state.artists);
+      row('All', pool.filter(function(e){ return typeOf(e) === state.view; }).length, !state.formats.length, false, function(){ state.formats = []; update(); });
+      formats.forEach(function(v){
+        var c = pool.filter(function(e){ return e.format === v; }).length;
+        row(v, c, state.formats.indexOf(v) > -1, !c, function(on){
+          var at = state.formats.indexOf(v); if (on && at < 0) state.formats.push(v); if (!on && at > -1) state.formats.splice(at, 1);
+          var any = C.filter(function(e){ return e.format === v; })[0];
+          if (on && any && typeOf(any) !== state.view) { state.view = typeOf(any); state.formats = [v]; }   // a format of the other tab: go to that tab
+          else state.formats = state.formats.filter(function(f){ var x = C.filter(function(e){ return e.format === f; })[0]; return !x || typeOf(x) === state.view; });
+          update();
+        });
+      });
       $('f-show').textContent = 'Show ' + shown;
     }
     function update(keepPanel){ render(); }
     [].forEach.call(document.getElementsByName('stock'), function(r){ r.addEventListener('change', function(){ state.stock = +r.value; update(); }); });
     $('f-open').addEventListener('click', function(){ var o = $('fpanel').hidden; $('fpanel').hidden = !o; $('f-open').setAttribute('aria-expanded', o); });
     $('f-show').addEventListener('click', function(){ $('fpanel').hidden = true; $('f-open').setAttribute('aria-expanded', 'false'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    $('f-clear').addEventListener('click', function(){ state.stock = 0; state.formats = []; state.artists = []; if (search.terms().length) search.clear(); else update(); });
+    $('f-clear').addEventListener('click', function(){ state.stock = 0; state.formats = []; if (search.terms().length) search.clear(); else update(); });
     [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.addEventListener('click', function(){ state.sort = b.dataset.s; update(); }); });
     [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.addEventListener('click', function(){ state.look = b.dataset.l; update(); }); });
 
@@ -394,7 +418,7 @@ const PAGE = {
     var q0 = readURL();
     $('h-title').textContent = PAGE.title;
     if (!C.length) search.show(false);
-    if (state.formats.length || state.artists.length || state.stock) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
+    if (state.formats.length || state.stock) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
     if (q0) search.set(q0); else update();
 
     // ---- one entry: #arm0061 ----
