@@ -118,11 +118,11 @@ const PAGE = {
 .slot .lk{display:block}
 .slot .tt:hover{-webkit-text-stroke:.45px currentColor}
 .slot .cw{position:relative}
-.slot .tag{position:absolute;bottom:10px;background:#fbfbf9;color:var(--ink);font:400 11px/1 var(--value);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;border:0;white-space:nowrap}
-.slot .tag.add{left:10px;cursor:pointer}
-.slot .tag.add.off{cursor:default;opacity:.7}
-.slot .tag.pr{right:10px}
-.slot button.tag.add:hover,.slot button.tag.add:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.slot .tag{position:absolute;bottom:9px;background:none;color:var(--ink);font:400 10px/1 var(--value);letter-spacing:.12em;text-transform:uppercase;padding:4px 0;border:0;white-space:nowrap;opacity:.55}   /* plain printed-looking text on the tile: no box, no fill */
+.slot .tag.add{left:11px;cursor:pointer}
+.slot .tag.add.off{cursor:default}
+.slot .tag.pr{right:11px}
+.slot button.tag.add:hover,.slot button.tag.add:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px;outline:none}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph.has{background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
 .slot .ph.has b{display:none}
@@ -214,9 +214,9 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .bform input,.bform select,.bform textarea{font-size:16px}
   .bagt td.n{font-size:13px}
     .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .slot .tag{font-size:10px;padding:6px 8px;bottom:8px}
-  .slot .tag.add{left:8px}
-  .slot .tag.pr{right:8px}
+  .slot .tag{bottom:8px;padding:8px 0}
+  .slot .tag.add{left:9px}
+  .slot .tag.pr{right:9px}
   .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
   .tbl td.a{min-width:0}
   .tbl td.s a{margin-left:6px}
