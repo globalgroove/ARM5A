@@ -466,7 +466,7 @@ main{grid-area:past;min-width:0}      /* upcoming and past events stack in the r
 .agenda td{width:1%;font:400 13px/1.4 var(--value);padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}
 .agenda tr:not(.yr){cursor:pointer}
 .agenda tr:not(.yr):not(.ev-inline):hover>*,.agenda tr:has(.ev:focus-visible)>*{background:var(--ink);color:var(--paper)}   /* hover: the line turns black, same on past and upcoming events */
-.agenda tr:not(.yr).on>*{background:var(--ink);color:var(--paper)}   /* the open row: black */
+.agenda:not(.up) tr:not(.yr).on>*{background:var(--ink);color:var(--paper)}   /* the open row: black */
 .agenda .ev{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
 .agenda .ev:focus-visible{outline:2px solid var(--paper);outline-offset:1px}
 .agenda tr[hidden],.ag-scroll[hidden]{display:none}
@@ -489,7 +489,7 @@ main{grid-area:past;min-width:0}      /* upcoming and past events stack in the r
 .agenda.up tr>*{background:transparent;color:var(--ink);border:solid var(--ink);border-width:1px 0}   /* upcoming events: outlined rows */
 .agenda.up tr>th:first-child{border-left-width:1px}
 .agenda.up tr>td:last-child{border-right-width:1px}
-.agenda.up tr.on>*{background:var(--ink);color:var(--paper)}   /* open row black */
+.agenda.up tr.on>*{-webkit-text-stroke:.55px currentColor}   /* open upcoming row: outline, bold (black only on hover) */
 .agenda.up tr.ev-inline>*{border:0}
 .agenda.up td{font-size:14px;padding:7px 8px 6px 0}
 .agenda .pl{display:block;margin-top:1px;font:400 12px/1.4 var(--value);letter-spacing:.04em;opacity:.7}

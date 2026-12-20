@@ -35,8 +35,8 @@
      ##################################################################### -->
 <script>
 const CATALOG = [
-  { code: "", artist: "", title: "Bráulio e o Mundo dos Homens", type: "Release", format: "", year: "", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
-  { code: "", artist: "", title: "Warlords",                     type: "Release", format: "", year: "", price: "", status: "soon", listen: "", cover: "", featured: false, text: "" },
+  { code: "", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "", featured: false, text: "Comic book." },
+  { code: "", artist: "Marzochi", title: "Warlords", type: "Item", format: "Zine", year: "", price: "10", status: "available", listen: "", cover: "", featured: false, text: "Zine, colour." },
   /* ---- fictional entries (proof of concept) ---- */
   { code: "ARM0060", artist: "Nuno Pelágio", title: "Ferrugem Maré", type: "Release", format: "Cassette", year: "2026", price: "9", status: "preorder", listen: "", cover: "", featured: false, text: "" },
   { code: "ARM0059", artist: "Ana Bruma", title: "Maré", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
@@ -62,7 +62,7 @@ const PAGE = {
   currency: "\u20ac",           // shown before every price
   tabs: { release: "Releases", item: "Items" },
   showSort: false,               // true shows Sort (Featured / Latest / Catalogue no.) in the controls
-  formats: ["Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
+  formats: ["Vinyl", "CD", "Cassette", "Zine", "Comic book", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
   columns: { code: "No.", artist: "Author", title: "Title", format: "Format", year: "Year", price: "Price", status: "" },
   statusText: { "available": "Add", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
   shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on release pages only (not items). "" = none
