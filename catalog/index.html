@@ -128,11 +128,13 @@ const PAGE = {
 .slot .ph.has b{display:none}
 .slot .ph img{position:absolute;inset:9% 11% 20% 11%;width:78%;height:71%;object-fit:contain;display:block}   /* the whole cover, centred, with air on every side */
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
-.slot .meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0 0}
-.slot .meta .au{font:400 12px/1.35 var(--label);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
-.slot .meta .no{font:400 11px/1.35 var(--value);letter-spacing:.08em;white-space:nowrap}
-.slot .ttl{font:400 16px/1.3 var(--label);letter-spacing:.02em;padding:4px 0 0}
-.slot .sub{font:400 13px/1.35 var(--label);letter-spacing:.02em;opacity:.5;padding:3px 0 0}
+.slot .meta{padding:11px 0 0}
+.slot .meta .au{display:block;font:400 11px/1.35 var(--label);letter-spacing:.08em;text-transform:uppercase;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .ttl{font:400 14px/1.3 var(--label);letter-spacing:.01em;padding:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .ttl a{display:block;overflow:hidden;text-overflow:ellipsis}
+.slot .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 12px/1.35 var(--label);letter-spacing:.01em;padding:3px 0 0}
+.slot .sub span:first-child{opacity:.5}
+.slot .sub .no{font:400 10px/1.35 var(--value);letter-spacing:.08em;opacity:.8;white-space:nowrap}
 .slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
 .slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
@@ -214,6 +216,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
   .bform input,.bform select,.bform textarea{font-size:16px}
   .bagt td.n{font-size:13px}
     .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot .meta .au,.slot .ttl,.slot .ttl a{white-space:normal}
   .slot .tag{bottom:8px;padding:8px 0}
   .slot .tag.add{left:9px}
   .slot .tag.pr{right:9px}
@@ -402,9 +405,9 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       if (e.price && (canAdd(e) || e.status === 'sold out')) cw.appendChild(el('span', 'tag pr', money(e)));
       a.appendChild(cw);
       // under it: author and number on one line, the title, then the format and year
-      var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', e.artist || '')); if (e.code) m1.appendChild(el('span', 'no', e.code)); a.appendChild(m1);
-      var t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
-      var sub = [e.format, e.year].filter(Boolean).join(' \u00b7 '); if (sub) a.appendChild(el('div', 'sub', sub));
+      var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', e.artist || '')); a.appendChild(m1);
+      var t1 = el('a', 'tt', e.title); t1.title = e.title; t1.href = '#' + slug(e); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
+      var sub = [e.format, e.year].filter(Boolean).join(' \u00b7 '); if (sub || e.code) { var m3 = el('div', 'sub'); m3.appendChild(el('span', null, sub)); if (e.code) m3.appendChild(el('span', 'no', e.code)); a.appendChild(m3); }
       slotOf.set(e, a);
     });
 
