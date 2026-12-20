@@ -53,7 +53,8 @@ function buildSearch(label, onChange){
   q.addEventListener('blur', function(){ setTimeout(function(){ if (!q.value && document.activeElement !== x && document.activeElement !== b) open(false); }, 120); });
   q.addEventListener('keydown', function(e){ if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = ''; run(); } else { open(false); b.focus(); } } });
   x.addEventListener('click', function(){ q.value = ''; run(); q.focus(); });
-  return { el: t, terms: terms, count: function(n){ cnt.textContent = terms().length ? (n ? n + (n === 1 ? ' result' : ' results') : 'No results') : ''; }, clear: function(){ q.value = ''; run(); }, show: function(v){ t.hidden = !v; } };
+  document.addEventListener('keydown', function(e){ var a = document.activeElement && document.activeElement.tagName; if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(a) && !t.hidden && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(true); } });   // "/" opens the search
+  return { el: t, terms: terms, set: function(v){ q.value = v; t.classList.add('open'); b.setAttribute('aria-expanded', 'true'); run(); }, count: function(n){ cnt.textContent = terms().length ? (n ? n + (n === 1 ? ' result' : ' results') : 'No results') : ''; }, clear: function(){ q.value = ''; run(); }, show: function(v){ t.hidden = !v; } };
 }
 /* YEAR INDEX: 2026 . 2025 . ... Each year scrolls to its heading. groups = [{label, head (the element to scroll to)}] */
 function buildYears(box, groups){

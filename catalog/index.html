@@ -5,31 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <!-- #####################################################################
-     CATALOG PAGE  (catalog/index.html)  -  zines, prints, music releases. Everything for sale.
-     Same logic as the Global Overgroove catalog: the list on the right, the cover and details of the chosen line on the left.
+     CATALOG PAGE  (catalog/index.html)  -  everything for sale: music releases, zines, prints, apparel, goods.
+     Built on the catalogue of year0001.com: one numbered catalogue, "Releases" and "Items" tabs, sort, filter, search,
+     and two looks (a plain text list or covers). The address keeps the choices, e.g.  catalog/?sort=number&look=text&view=items
      You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
 
-     To add an item: copy one { ... } block in CATALOG, paste it at the end, change the values.
-       title    : name of the item
-       code     : catalog number, e.g. "ARM-001" ("" = none)
-       kind     : "Zine", "Print", "Release"... ("" = not shown)
+     To add an entry: copy one { ... } block in CATALOG, paste it at the top (newest first), change the values.
+       code     : catalogue number, e.g. "ARM0061". Releases and items share one numbering
+       artist   : artist, author or maker ("" = none)
+       title    : title of the entry
+       type     : "Release" (music) or "Item" (zines, prints, apparel, goods). Decides the tab
+       format   : "Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"... (the filter lists whatever is used)
        year     : "2026"
-       cover    : picture, relative to the site root, e.g. "assets/img/catalog/arm-001.webp". Square works best. "" = dotted placeholder
-       format   : e.g. "A5, 32 pages, risograph"  /  "A3, screenprint, 2 colours"  /  "Cassette"
-       edition  : e.g. "100"
-       price    : the number only, e.g. "8"
-       status   : "available", "sold out" or "soon"
-       buy      : the payment link of this item (a Stripe Payment Link), e.g. "https://buy.stripe.com/xxxx". "" = no buy link
+       price    : the number only, e.g. "36". "from 19" shows "From 19" (several options). "" = no price
+       status   : "available", "preorder", "sold out", "listen" (nothing to buy, only to hear) or "soon"
+       buy      : the payment link of this entry (a Stripe Payment Link). "" = no buy link
+       listen   : a link where it can be heard (Bandcamp, Archive.org...). "" = none
+       cover    : picture, relative to the site root, e.g. "assets/img/catalog/arm0061.webp". Square. "" = a plain square with the number
+       featured : true puts the entry first when the list is sorted by "Featured"
        text     : a short description (optional). Simple HTML works, e.g. <em>italic</em>
-     Empty values ("") are simply not shown. The list keeps the order written here: put the newest first.
-     The search (magnifier, top right) looks into title, number, kind, format, year and text.
      Rules: keep the quotation marks "like this" and the commas at line ends.
      Covers go in assets/img/catalog/.   Shipping is handled by hand: say so in "shippingNote".
+
+     The entries from ARM0001 to ARM0060 below are FICTIONAL, a proof of concept to see the catalogue full.
+     Delete them (and keep the first two real ones) when the real catalogue starts.
      ##################################################################### -->
 <script>
 const CATALOG = [
-  { title: "Bráulio e o Mundo dos Homens", code: "", kind: "", year: "", cover: "", format: "", edition: "", price: "", status: "soon", buy: "", text: "" },
-  { title: "Warlords",                     code: "", kind: "", year: "", cover: "", format: "", edition: "", price: "", status: "soon", buy: "", text: "" },
+  { code: "", artist: "", title: "Bráulio e o Mundo dos Homens", type: "Release", format: "", year: "", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "", artist: "", title: "Warlords",                     type: "Release", format: "", year: "", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  /* ---- fictional entries (proof of concept) ---- */
+  { code: "ARM0060", artist: "Nuno Pelágio", title: "Ferrugem Maré", type: "Release", format: "Cassette", year: "2026", price: "9", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0059", artist: "Ana Bruma", title: "Maré", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0058", artist: "Ferro Velho Sound System", title: "Zumbido", type: "Release", format: "Vinyl", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0057", artist: "Lodo", title: "Corrente", type: "Release", format: "Vinyl", year: "2026", price: "", status: "listen", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0056", artist: "Madrugada Cega", title: "Zumbido (zine)", type: "Item", format: "Zine", year: "2026", price: "8", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0055", artist: "Tetraedro", title: "Sombra (zine)", type: "Item", format: "Zine", year: "2026", price: "11", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0054", artist: "Quinta Dimensão", title: "Betão Osso", type: "Release", format: "CD", year: "2026", price: "17", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0053", artist: "Canto Mudo", title: "Eco Lodo", type: "Release", format: "Vinyl", year: "2026", price: "29", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0052", artist: "Nuno Pelágio", title: "Fio Ferrugem (print)", type: "Item", format: "Print", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0051", artist: "Salina", title: "Cal Brasa (zine)", type: "Item", format: "Zine", year: "2026", price: "12", status: "sold out", buy: "", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0050", artist: "Vespa Nocturna", title: "Maré Ferrugem", type: "Release", format: "Vinyl", year: "2026", price: "32", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0049", artist: "Canto Mudo", title: "Cal Sal T-shirt", type: "Item", format: "Apparel", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0048", artist: "Maré Seca", title: "Betão", type: "Release", format: "Vinyl", year: "2025", price: "31", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0047", artist: "Madrugada Cega", title: "Poeira Corrente", type: "Release", format: "CD", year: "2025", price: "13", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0046", artist: "Praia Fantasma", title: "Poeira Osso", type: "Release", format: "Cassette", year: "2025", price: "10", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0045", artist: "Madrugada Cega", title: "Betão Sal", type: "Release", format: "Vinyl", year: "2025", price: "36", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0044", artist: "Maré Seca", title: "Corrente Poeira", type: "Item", format: "Goods", year: "2025", price: "9", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0043", artist: "Maré Seca", title: "Maré (zine)", type: "Item", format: "Zine", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0042", artist: "Maré Seca", title: "Sal", type: "Release", format: "Cassette", year: "2025", price: "13", status: "sold out", buy: "", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0041", artist: "Ana Bruma", title: "Névoa Raiz", type: "Release", format: "Vinyl", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0040", artist: "Os Rapazes do Cais", title: "Brasa Sombra", type: "Release", format: "Vinyl", year: "2025", price: "30", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0039", artist: "Madrugada Cega", title: "Lume", type: "Release", format: "Cassette", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0038", artist: "Orfeu Ruído", title: "Maré Raiz (print)", type: "Item", format: "Print", year: "2025", price: "20", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0037", artist: "Salina", title: "Sombra", type: "Release", format: "Cassette", year: "2025", price: "10", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0036", artist: "Lodo", title: "Antena T-shirt", type: "Item", format: "Apparel", year: "2024", price: "33", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0035", artist: "Vespa Nocturna", title: "Raiz Lume", type: "Release", format: "Vinyl", year: "2024", price: "33", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0034", artist: "Dois Metros de Silêncio", title: "Osso", type: "Item", format: "Goods", year: "2024", price: "10", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0033", artist: "Orfeu Ruído", title: "Cal Maré", type: "Release", format: "Cassette", year: "2024", price: "", status: "listen", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0032", artist: "Os Rapazes do Cais", title: "Fio (print)", type: "Item", format: "Print", year: "2024", price: "25", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: true, text: "" },
+  { code: "ARM0031", artist: "Cobalto 60", title: "Poeira Maré", type: "Item", format: "Goods", year: "2024", price: "5", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0030", artist: "Quinta Dimensão", title: "Sombra", type: "Release", format: "Vinyl", year: "2024", price: "", status: "listen", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0029", artist: "Nuno Pelágio", title: "Sal (zine)", type: "Item", format: "Zine", year: "2024", price: "6", status: "preorder", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0028", artist: "Praia Fantasma", title: "Lume T-shirt", type: "Item", format: "Apparel", year: "2024", price: "25", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0027", artist: "Salina", title: "Corrente Fio", type: "Release", format: "Cassette", year: "2024", price: "", status: "listen", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0026", artist: "Praia Fantasma", title: "Corrente", type: "Release", format: "CD", year: "2024", price: "16", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0025", artist: "Orfeu Ruído", title: "Cinza", type: "Release", format: "Vinyl", year: "2024", price: "37", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0024", artist: "Os Rapazes do Cais", title: "Corrente", type: "Release", format: "Cassette", year: "2023", price: "10", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0023", artist: "Orfeu Ruído", title: "Lodo (zine)", type: "Item", format: "Zine", year: "2023", price: "8", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0022", artist: "Os Rapazes do Cais", title: "Antena", type: "Release", format: "CD", year: "2023", price: "", status: "listen", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0021", artist: "Quinta Dimensão", title: "Fio", type: "Release", format: "Cassette", year: "2023", price: "12", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0020", artist: "Ana Bruma", title: "Vidro Névoa", type: "Release", format: "CD", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0019", artist: "Nuno Pelágio", title: "Osso Vidro", type: "Release", format: "Vinyl", year: "2023", price: "35", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0018", artist: "Praia Fantasma", title: "Eco Fio", type: "Release", format: "Cassette", year: "2023", price: "11", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: true, text: "" },
+  { code: "ARM0017", artist: "Quinta Dimensão", title: "Sal Poeira", type: "Release", format: "Cassette", year: "2023", price: "13", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0016", artist: "Lodo", title: "Maré", type: "Release", format: "Vinyl", year: "2023", price: "28", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0015", artist: "Praia Fantasma", title: "Poeira Névoa (print)", type: "Item", format: "Print", year: "2023", price: "31", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0014", artist: "Tetraedro", title: "Ferrugem Cinza (print)", type: "Item", format: "Print", year: "2023", price: "17", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0013", artist: "Tetraedro", title: "Maré Osso", type: "Release", format: "Vinyl", year: "2023", price: "29", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0012", artist: "Vespa Nocturna", title: "Ferrugem (zine)", type: "Item", format: "Zine", year: "2022", price: "8", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0011", artist: "Vespa Nocturna", title: "Cinza", type: "Item", format: "Goods", year: "2022", price: "7", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0010", artist: "Ana Bruma", title: "Lodo Antena (zine)", type: "Item", format: "Zine", year: "2022", price: "9", status: "sold out", buy: "", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0009", artist: "Vespa Nocturna", title: "Sal", type: "Release", format: "Vinyl", year: "2022", price: "36", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0008", artist: "Quinta Dimensão", title: "Fio", type: "Release", format: "CD", year: "2022", price: "16", status: "sold out", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0007", artist: "Ana Bruma", title: "Eco (zine)", type: "Item", format: "Zine", year: "2022", price: "7", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0006", artist: "Maré Seca", title: "Sal", type: "Release", format: "Cassette", year: "2022", price: "14", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0005", artist: "Cobalto 60", title: "Sombra Osso", type: "Release", format: "Vinyl", year: "2022", price: "28", status: "sold out", buy: "", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0004", artist: "Vespa Nocturna", title: "Eco Corrente", type: "Release", format: "CD", year: "2022", price: "12", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0003", artist: "Orfeu Ruído", title: "Poeira Maré", type: "Release", format: "Cassette", year: "2022", price: "13", status: "available", buy: "https://buy.stripe.com/example", listen: "https://archive.org/details/example", cover: "", featured: false, text: "" },
+  { code: "ARM0002", artist: "Tetraedro", title: "Maré Névoa (print)", type: "Item", format: "Print", year: "2022", price: "16", status: "available", buy: "https://buy.stripe.com/example", listen: "", cover: "", featured: false, text: "" },
+  { code: "ARM0001", artist: "Lodo", title: "Zumbido", type: "Release", format: "Cassette", year: "2026", price: "", status: "soon", buy: "", listen: "", cover: "", featured: false, text: "" },
 ];
 
 const PAGE = {
@@ -37,12 +102,13 @@ const PAGE = {
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
   browserTitle: "ARM5A Catalog",
   sideTab: "CATALOG",            // text on the vertical tab. "" = no tab
-  columns: { code: "Cat. No.", title: "Title", kind: "Kind", year: "Year" },     // headings of the list
-  labels: { title: "Title", code: "Cat. No.", kind: "Kind", year: "Year", format: "Format", edition: "Edition", price: "Price", status: "Status" },   // details under the cover
-  buyLabel: "Buy",               // text of the buy link
-  statusText: { "available": "Available", "sold out": "Sold out", "soon": "Soon" },
-  shippingNote: "Shipped by hand from Porto. Postage is added at checkout.",   // line under the buy link. "" = none
-  emptyText: "In preparation"    // shown while the list is empty
+  title: "ARM5A catalogue and shop",
+  currency: "\u20ac",           // shown before every price
+  tabs: { release: "Releases", item: "Items" },
+  columns: { code: "No.", artist: "Artist", title: "Title", format: "Format", year: "Year", status: "" },
+  statusText: { "available": "Buy", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
+  shippingNote: "Shipped by hand from Porto. Postage is added at checkout.",   // on every entry page. "" = none
+  emptyText: "In preparation"    // shown while the catalogue is empty
 };
 </script>
 <!-- ===================== END OF CONTENT ===================== -->
@@ -53,33 +119,119 @@ const PAGE = {
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/pages.css">
 <style>
-.detail .buy{display:block;margin:12px 0 0;font:400 11px/1.4 var(--value);letter-spacing:.04em}
-.detail .buy a{text-decoration:underline;text-underline-offset:3px}
-.detail .ship{margin:4px 0 0;font:400 10px/1.5 var(--value);letter-spacing:.04em;opacity:.55}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 14px}
+.head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
+.head p{margin:0;font:400 12px var(--value);opacity:.7}
+/* controls: tabs, sort, look, filter. Small grey type, the chosen one turns black */
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 28px;margin:0 0 12px}
+.grpc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.grpc .lbl{opacity:.75}
+.grpc button{background:none;border:0;padding:1px 0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
+.grpc button:hover,.grpc button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.grpc button[aria-pressed=true],.grpc button[aria-selected=true]{color:var(--ink);font-weight:700}
+.tabs button{font-size:13px;letter-spacing:.14em}
+.tabs button i{font-style:normal;font-size:10px;margin-left:5px;opacity:.7;font-weight:400}
+.fpanel{border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent);margin:0 0 14px;padding:10px 0 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 40px;align-items:start;font:400 12px/1.5 var(--value)}
+.fpanel[hidden]{display:none}
+.fpanel h3{margin:0 0 5px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.fpanel label{display:flex;gap:7px;align-items:baseline;cursor:pointer;padding:1px 0}
+.fpanel label i{font-style:normal;opacity:.55;margin-left:auto;padding-left:12px}
+.fpanel input{accent-color:var(--ink);margin:0}
+.fpanel .art{column-width:190px;column-gap:24px;max-height:170px;overflow:auto;padding-right:6px}
+.fpanel .art label{break-inside:avoid}
+.fpanel .act2{grid-column:1/-1;display:flex;gap:18px;align-items:baseline}
+.fpanel .act2 button{background:none;border:0;padding:0;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* the list */
+.tbl td.t .ar{display:block;font:400 11px/1.3 var(--value);letter-spacing:.04em;text-transform:none;opacity:.7}
+.tbl td.a{white-space:normal;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase;min-width:9em}
+.tbl td.s{text-align:right}
+.tbl td.s a{text-decoration:underline;text-underline-offset:3px;margin-left:10px}
+.tbl td.s .off{opacity:.6}
+.tbl td.t{width:auto}
+.tbl tr.it:hover td.s a,.tbl tr.it.on td.s a{color:var(--paper)}
+/* covers */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 14px}
+.slot{display:block;text-decoration:none;color:inherit}
+.slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
+.slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
+.slot .meta{display:flex;justify-content:space-between;gap:10px;padding:6px 0 0;font:400 12px/1.35 var(--value)}
+.slot .meta b{font-weight:500}
+.slot .meta + .meta{padding-top:1px;opacity:.65;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.slot:hover .ph,.slot:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
+.slot:focus-visible{outline:none}
+.slot[hidden]{display:none}
+.v-text .slots{display:none}
+.v-covers .tbl{display:none}
+.v-covers .tbl+.slots{display:grid}
+/* one entry */
+.one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
+.one .cv{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper);width:100%}
+.one .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.one .cv b{position:absolute;left:10px;top:9px;font:500 13px/1 var(--value);letter-spacing:.06em}
+.one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
+.one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
+.one .specs{max-width:420px}
+.one .specs dt{opacity:.6;color:var(--ink)}
+.one .specs dd{color:var(--ink)}
+.one .desc{max-width:520px;margin:16px 0 0;font:400 15px/1.55 var(--label)}
+.one .acts2{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:400 12px/1.4 var(--value)}
+.one .acts2 a{text-decoration:underline;text-underline-offset:3px}
+.one .ship{margin:10px 0 0;font:400 10px/1.5 var(--value);letter-spacing:.04em;opacity:.55}
+.back{display:inline-block;margin:0 0 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule);text-decoration:none}
+.back:hover,.back:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .fpanel{grid-template-columns:minmax(0,1fr)}
+  .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
+  .tbl td.a{min-width:0}
+  .tbl td.s a{margin-left:6px}
+}
 </style>
 </head>
 <body>
 <div class="page" id="top">
   <nav class="site" id="site"></nav>
   <div class="tabs-side" id="tabs-side"></div>
-  <div class="cols">
-    <aside id="aside">
-      <div class="detail" id="detail" hidden>
-        <button type="button" class="close" id="d-close" aria-label="Close">&times;</button>
-        <div class="poster" id="d-poster"><img id="d-img" alt="" hidden></div>
-        <div class="body">
-          <dl class="specs" id="d-specs"></dl>
-          <div id="d-text"></div>
-          <div class="buy" id="d-buy"></div>
-          <p class="ship" id="d-ship"></p>
-        </div>
+
+  <section id="cat">
+    <div class="head"><h1 id="h-title"></h1><p id="h-stats"></p></div>
+    <div class="bar">
+      <div class="grpc tabs" id="tabs" role="tablist"></div>
+      <div class="grpc" id="ctl">
+        <span class="lbl">Sort</span>
+        <button type="button" data-s="featured">Featured</button><button type="button" data-s="latest">Latest</button><button type="button" data-s="number">Catalogue no.</button>
+        <span class="lbl">Look</span>
+        <button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button>
+        <button type="button" id="f-open" aria-expanded="false" aria-controls="fpanel">Filter</button>
       </div>
-    </aside>
-    <main>
-      <h1 class="sr">Catalog</h1>
-      <table class="tbl" id="list"><thead><tr><th scope="col" class="hide-m" id="h-code"></th><th scope="col" id="h-title"></th><th scope="col" class="hide-m" id="h-kind"></th><th scope="col" class="y" id="h-year"></th></tr></thead><tbody id="rows"></tbody></table>
-    </main>
-  </div>
+    </div>
+    <div class="fpanel" id="fpanel" hidden>
+      <div><h3>Show</h3><label><input type="radio" name="stock" value="0"> Everything</label><label><input type="radio" name="stock" value="1"> In stock <i id="n-stock"></i></label></div>
+      <div><h3>Format</h3><div id="f-format"></div></div>
+      <div><h3>Artist</h3><div class="art" id="f-artist"></div></div>
+      <div class="act2 grpc"><button type="button" id="f-clear">Clear</button><button type="button" id="f-show">Show</button></div>
+    </div>
+    <div id="out" class="v-text">
+      <table class="tbl" id="list"><thead><tr id="thr"></tr></thead><tbody id="rows"></tbody></table>
+      <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <section id="one" class="one" hidden>
+    <a class="back" href="#" id="back">&larr; Catalogue</a>
+    <div class="one-cols">
+      <div class="cv" id="o-cv"><b id="o-no"></b><img id="o-img" alt="" hidden></div>
+      <div>
+        <h2 id="o-title"></h2>
+        <p class="by" id="o-by"></p>
+        <dl class="specs" id="o-specs"></dl>
+        <div class="acts2" id="o-acts"></div>
+        <div class="desc" id="o-text"></div>
+        <p class="ship" id="o-ship"></p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script src="../assets/js/pages.js"></script>
@@ -89,23 +241,75 @@ const PAGE = {
     applyTheme(PAGE.theme);
     document.title = PAGE.browserTitle;
     buildSite(PAGE.root, 'catalog/', PAGE.sideTab);
-    var L = PAGE.labels, ST = PAGE.statusText, rows = $('rows'), detail = $('detail'), img = $('d-img'), poster = $('d-poster'), items = [], cur = null;
+    var C = CATALOG, ST = PAGE.statusText, CUR = PAGE.currency;
+    var state = { view: 'release', sort: 'featured', look: 'text', stock: 0, formats: [], artists: [] };
     var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
-    function stateOf(it){ return ST[it.status] || it.status || ''; }
-    ['code', 'title', 'kind', 'year'].forEach(function(k){ $('h-' + k).textContent = PAGE.columns[k]; });
 
-    CATALOG.forEach(function(it){
-      var tr = el('tr', 'it'), tt = el('td', 't'), nm = el('span', null, it.title);
-      tt.appendChild(nm); tt.appendChild(el('span', 'pl', [it.code, it.kind, it.format, stateOf(it)].filter(Boolean).join(' \u00b7 ')));
-      tr.appendChild(el('td', 'c hide-m', it.code || '\u2014')); tr.appendChild(tt);
-      tr.appendChild(el('td', 'k hide-m', it.kind || '\u2014')); tr.appendChild(el('td', 'y', it.year || '\u2014'));
-      tr.tabIndex = 0;
-      tr.addEventListener('click', function(){ pick(it, tr); });
-      tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); pick(it, tr); } });
-      rows.appendChild(tr);
-      items.push({ it: it, tr: tr, nm: nm, hay: norm([it.title, it.code, it.kind, it.year, it.format, it.edition, it.price, stateOf(it), String(it.text || '').replace(/<[^>]+>/g, ' ')].join(' ')) });
+    function slug(e){ return String(e.code || e.title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    function num(e){ var n = parseInt(String(e.code).replace(/\D/g, ''), 10); return isNaN(n) ? -1 : n; }
+    function inStock(e){ return e.status === 'available' || e.status === 'preorder'; }
+    function typeOf(e){ return String(e.type).toLowerCase() === 'item' ? 'item' : 'release'; }
+    function money(e){ if (!e.price) return ''; var m = /^from\s+(.*)$/i.exec(e.price); return m ? 'From ' + CUR + m[1] : CUR + e.price; }
+    function descr(e){ return [e.format, e.year].filter(Boolean).join(' \u00b7 '); }
+    var hayOf = new Map();
+    C.forEach(function(e){ hayOf.set(e, norm([e.code, e.artist, e.title, e.format, e.year, e.status, e.price, String(e.text || '').replace(/<[^>]+>/g, ' ')].join(' '))); });
+
+    // ---- the address keeps the choices ----
+    function readURL(){
+      var q = new URLSearchParams(location.search);
+      if (q.get('view') === 'items') state.view = 'item';
+      if (['featured', 'latest', 'number'].indexOf(q.get('sort')) > -1) state.sort = q.get('sort');
+      if (q.get('look') === 'covers') state.look = 'covers';
+      state.stock = q.get('stock') === '1' ? 1 : 0;
+      state.formats = q.getAll('format'); state.artists = q.getAll('artist');
+      return q.get('q') || '';
+    }
+    function writeURL(){
+      var q = new URLSearchParams();
+      if (state.view === 'item') q.set('view', 'items');
+      if (state.sort !== 'featured') q.set('sort', state.sort);
+      if (state.look !== 'text') q.set('look', state.look);
+      if (state.stock) q.set('stock', '1');
+      state.formats.forEach(function(f){ q.append('format', f); }); state.artists.forEach(function(a){ q.append('artist', a); });
+      var t = search.terms().join(' '); if (t) q.set('q', t);
+      var s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
+    }
+
+    // ---- the list ----
+    var cols = ['code', 'artist', 'title', 'format', 'year', 'status'];
+    var thr = $('thr');
+    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'format' || k === 'year') ? 'hide-m' : (k === 'artist' ? 'hide-m' : ''), PAGE.columns[k]); th.scope = 'col'; if (k === 'status') th.className = 'y'; thr.appendChild(th); });
+    var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
+
+    function statusCell(e){
+      var td = el('td', 's'), st = e.status, bits = [];
+      function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function(ev){ ev.stopPropagation(); }); return a; }
+      if (st === 'available' || st === 'preorder') { if (e.price) td.appendChild(document.createTextNode(money(e))); td.appendChild(e.buy ? link(ST[st], e.buy) : el('span', 'off', ' ' + ST[st])); }
+      else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); if (e.listen) td.appendChild(link(ST.listen, e.listen)); }
+      else if (st === 'listen') { if (e.listen) td.appendChild(link(ST.listen, e.listen)); else td.appendChild(el('span', 'off', ST.listen)); }
+      else td.appendChild(el('span', 'off', ST[st] || st || ''));
+      return td;
+    }
+    var rowOf = new Map(), slotOf = new Map(), nameOf = new Map();
+    C.forEach(function(e){
+      var tr = el('tr', 'it'); tr.tabIndex = 0;
+      tr.appendChild(el('td', 'c hide-m', e.code || '\u2014'));
+      var ta = el('td', 'a hide-m'); var an = el('span', null, e.artist); ta.appendChild(an); tr.appendChild(ta);
+      var tt = el('td', 't'), tn = el('span', null, e.title); tt.appendChild(tn);
+      var ar = el('span', 'pl', [e.artist, e.code, descr(e)].filter(Boolean).join(' \u00b7 ')); tt.appendChild(ar); tr.appendChild(tt);
+      tr.appendChild(el('td', 'k hide-m', e.format || '\u2014')); tr.appendChild(el('td', 'k hide-m', e.year || '\u2014'));
+      tr.appendChild(statusCell(e));
+      tr.addEventListener('click', function(){ location.hash = '#' + slug(e); });
+      tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); location.hash = '#' + slug(e); } });
+      rowOf.set(e, tr); nameOf.set(e, { artist: an, title: tn });
+      var a = el('a', 'slot'); a.href = '#' + slug(e);
+      var ph = el('div', 'ph'); if (e.code) ph.appendChild(el('b', null, e.code));
+      if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
+      a.appendChild(ph);
+      var m1 = el('div', 'meta'); m1.appendChild(el('b', null, e.title)); a.appendChild(m1);
+      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, [e.artist].filter(Boolean).join(''))); m2.appendChild(el('span', null, e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? ST.listen : e.status === 'soon' ? ST.soon : money(e))); a.appendChild(m2);
+      slotOf.set(e, a);
     });
-    var none = el('tr', 'none'), nt = el('td', null, CATALOG.length ? 'No results' : PAGE.emptyText); nt.colSpan = 4; none.appendChild(nt); none.hidden = !!CATALOG.length || !PAGE.emptyText; rows.appendChild(none);
 
     function hit(node, text, terms){
       node.textContent = ''; var n = norm(text), spans = [];
@@ -114,34 +318,112 @@ const PAGE = {
       spans.forEach(function(r){ if (r[0] < pos) return; node.appendChild(document.createTextNode(text.slice(pos, r[0]))); node.appendChild(el('mark', 'hit', text.slice(r[0], r[1]))); pos = r[1]; });
       node.appendChild(document.createTextNode(text.slice(pos)));
     }
-    // search (magnifier, top right): every word must be found
-    var search = buildSearch('Search the catalog', function(terms){
-      var shown = 0;
-      items.forEach(function(x){ var ok = terms.every(function(t){ return x.hay.indexOf(t) > -1; }); x.tr.hidden = !ok; if (ok) shown++; hit(x.nm, x.it.title, ok ? terms : []); });
-      none.hidden = shown > 0 || !CATALOG.length; search.count(shown);
-      if (cur && narrow()) { var sel = items.filter(function(x){ return x.it === cur; })[0]; if (sel && sel.tr.hidden) closePanel(); }
-    });
-    if (!CATALOG.length) search.show(false);
 
-    function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
-    function pick(it, tr){ if (narrow() && cur === it) { closePanel(); return; } open(it, tr); }
-    function open(it, tr){
-      cur = it; items.forEach(function(x){ x.tr.classList.toggle('on', x.it === it); });
-      img.hidden = true; img.removeAttribute('src'); poster.style.setProperty('--ar', '1/1');
-      if (it.cover) { img.onload = function(){ poster.style.setProperty('--ar', img.naturalWidth + '/' + img.naturalHeight); img.hidden = false; }; img.onerror = function(){ img.hidden = true; }; img.alt = it.title; img.src = PAGE.root + it.cover; }
-      var dl = $('d-specs'); dl.textContent = '';
-      spec(dl, L.title, it.title, 'n'); spec(dl, L.code, it.code); spec(dl, L.kind, it.kind); spec(dl, L.format, it.format);
-      spec(dl, L.edition, it.edition); spec(dl, L.price, it.price); spec(dl, L.year, it.year, 'q'); spec(dl, L.status, stateOf(it));
-      var tx = $('d-text'); tx.textContent = ''; if (it.text) { var p = el('p'); p.innerHTML = it.text; tx.appendChild(p); }
-      var buy = $('d-buy'); buy.textContent = ''; var canBuy = it.status === 'available' && it.buy;
-      if (canBuy) { var a = el('a', null, PAGE.buyLabel + ' \u2197'); a.href = it.buy; a.target = '_blank'; a.rel = 'noopener'; buy.appendChild(a); }
-      $('d-ship').textContent = canBuy ? PAGE.shippingNote : '';
-      detail.classList.toggle('nocover', !(it.cover)); detail.hidden = false; dockPanel(detail, $('aside'), tr, 4);
+    // what is shown: the tab, the filters and the search. "except" leaves one filter out, to count the other choices of it
+    function visible(except){
+      var terms = search.terms();
+      return C.filter(function(e){
+        if (typeOf(e) !== state.view) return false;
+        if (state.stock && !inStock(e)) return false;
+        if (except !== 'format' && state.formats.length && state.formats.indexOf(e.format) < 0) return false;
+        if (except !== 'artist' && state.artists.length && state.artists.indexOf(e.artist) < 0) return false;
+        return terms.every(function(t){ return hayOf.get(e).indexOf(t) > -1; });
+      });
     }
-    function closePanel(){ detail.hidden = true; cur = null; items.forEach(function(x){ x.tr.classList.remove('on'); }); undockPanel(detail, $('aside')); }
-    $('d-close').addEventListener('click', closePanel);
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !detail.hidden && narrow()) closePanel(); });
-    if (items.length && !narrow()) open(items[0].it, items[0].tr);   // wide: the first line is open
+    function sorted(list){
+      var idx = new Map(); C.forEach(function(e, i){ idx.set(e, i); });
+      return list.slice().sort(function(a, b){
+        if (state.sort === 'number') { var d = num(b) - num(a); return d || idx.get(a) - idx.get(b); }
+        if (state.sort === 'featured' && !!a.featured !== !!b.featured) return a.featured ? -1 : 1;
+        return idx.get(a) - idx.get(b);   // latest: the order written in CATALOG, newest first
+      });
+    }
+    var shown = 0;
+    function render(){
+      var terms = search.terms(), list = sorted(visible());
+      shown = list.length;
+      var rows = $('rows'), slots = $('slots'); rows.textContent = ''; slots.textContent = '';
+      list.forEach(function(e){ rows.appendChild(rowOf.get(e)); slots.appendChild(slotOf.get(e)); var n = nameOf.get(e); hit(n.title, e.title, terms); hit(n.artist, e.artist, terms); });
+      none.hidden = shown > 0; nt.textContent = C.length ? 'No results' : PAGE.emptyText; rows.appendChild(none);
+      search.count(shown);
+      // tabs with their counts, controls, stats
+      var tabs = $('tabs'); tabs.textContent = '';
+      ['release', 'item'].forEach(function(v){
+        var b = el('button', null, PAGE.tabs[v]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', state.view === v);
+        b.appendChild(el('i', null, String(C.filter(function(e){ return typeOf(e) === v; }).length)));
+        b.addEventListener('click', function(){ state.view = v; state.formats = []; state.artists = []; update(); });
+        tabs.appendChild(b);
+      });
+      [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.setAttribute('aria-pressed', b.dataset.s === state.sort); });
+      [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.setAttribute('aria-pressed', b.dataset.l === state.look); });
+      $('out').className = 'v-' + state.look;
+      var n = C.length, items = C.filter(function(e){ return typeOf(e) === 'item'; }).length, stock = C.filter(inStock).length;
+      $('h-stats').textContent = n ? n + ' catalogue ' + (n === 1 ? 'number' : 'numbers') + ' \u00b7 ' + items + (items === 1 ? ' item' : ' items') + ' \u00b7 ' + stock + ' in stock' : '';
+      buildFilter(); writeURL();
+    }
+
+    // ---- filter panel: Show, Format, Artist, with counts ----
+    function buildFilter(){
+      var inTab = C.filter(function(e){ return typeOf(e) === state.view; });
+      $('n-stock').textContent = inTab.filter(inStock).length;
+      [].forEach.call(document.getElementsByName('stock'), function(r){ r.checked = (+r.value) === state.stock; });
+      function group(box, key, values, chosen){
+        box.textContent = '';
+        var pool = visible(key);
+        values.forEach(function(v){
+          var c = pool.filter(function(e){ return e[key === 'format' ? 'format' : 'artist'] === v; }).length;
+          var l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = chosen.indexOf(v) > -1;
+          i.addEventListener('change', function(){ var k = key === 'format' ? 'formats' : 'artists', at = state[k].indexOf(v); if (i.checked && at < 0) state[k].push(v); if (!i.checked && at > -1) state[k].splice(at, 1); update(true); });
+          l.appendChild(i); l.appendChild(document.createTextNode(v)); l.appendChild(el('i', null, String(c))); box.appendChild(l);
+        });
+      }
+      function uniq(k){ var o = []; inTab.forEach(function(e){ if (e[k] && o.indexOf(e[k]) < 0) o.push(e[k]); }); return o; }
+      group($('f-format'), 'format', uniq('format').sort(), state.formats);
+      group($('f-artist'), 'artist', uniq('artist').sort(function(a, b){ return a.localeCompare(b); }), state.artists);
+      $('f-show').textContent = 'Show ' + shown;
+    }
+    function update(keepPanel){ render(); }
+    [].forEach.call(document.getElementsByName('stock'), function(r){ r.addEventListener('change', function(){ state.stock = +r.value; update(); }); });
+    $('f-open').addEventListener('click', function(){ var o = $('fpanel').hidden; $('fpanel').hidden = !o; $('f-open').setAttribute('aria-expanded', o); });
+    $('f-show').addEventListener('click', function(){ $('fpanel').hidden = true; $('f-open').setAttribute('aria-expanded', 'false'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('f-clear').addEventListener('click', function(){ state.stock = 0; state.formats = []; state.artists = []; if (search.terms().length) search.clear(); else update(); });
+    [].forEach.call($('ctl').querySelectorAll('[data-s]'), function(b){ b.addEventListener('click', function(){ state.sort = b.dataset.s; update(); }); });
+    [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.addEventListener('click', function(){ state.look = b.dataset.l; update(); }); });
+
+    var search = buildSearch('Search the catalogue', function(){ update(); });
+    var q0 = readURL();
+    $('h-title').textContent = PAGE.title;
+    if (!C.length) search.show(false);
+    if (state.formats.length || state.artists.length || state.stock) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
+    if (q0) search.set(q0); else update();
+
+    // ---- one entry: #arm0061 ----
+    function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); dl.appendChild(el('dd', cls || null, value)); }
+    function showOne(e){
+      document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
+      $('o-no').textContent = e.code || ''; $('o-title').textContent = e.title; $('o-by').textContent = e.artist || '';
+      var img = $('o-img'); img.hidden = true; img.removeAttribute('src');
+      if (e.cover) { img.onload = function(){ img.hidden = false; }; img.alt = e.title; img.src = PAGE.root + e.cover; }
+      var dl = $('o-specs'); dl.textContent = '';
+      spec(dl, 'No.', e.code); spec(dl, 'Type', typeOf(e) === 'item' ? 'Item' : 'Release'); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
+      spec(dl, 'Price', e.price ? money(e) : ''); spec(dl, 'Status', e.status === 'available' ? 'In stock' : (ST[e.status] || e.status));
+      var ac = $('o-acts'); ac.textContent = '';
+      function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; ac.appendChild(a); }
+      if (inStock(e) && e.buy) link(e.status === 'preorder' ? ST.preorder : ST.available, e.buy);
+      if (e.listen) link(ST.listen, e.listen);
+      var tx = $('o-text'); tx.textContent = ''; if (e.text) { var p = el('p'); p.innerHTML = e.text; tx.appendChild(p); }
+      $('o-ship').textContent = inStock(e) && e.buy ? PAGE.shippingNote : '';
+      $('cat').hidden = true; $('one').hidden = false; search.show(false); window.scrollTo(0, 0);
+    }
+    function route(){
+      var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
+      var e = h ? C.filter(function(x){ return slug(x) === h; })[0] : null;
+      if (e) showOne(e);
+      else { $('one').hidden = true; $('cat').hidden = false; search.show(!!C.length); document.title = PAGE.browserTitle; }
+    }
+    window.addEventListener('hashchange', route);
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && !$('one').hidden) location.hash = ''; });
+    route();
   } catch (e) {
     console.error(e);
     document.body.insertAdjacentHTML('afterbegin', '<p style="padding:12px;font:14px monospace">Content error: check the quotation marks and commas in CATALOG.</p>');
