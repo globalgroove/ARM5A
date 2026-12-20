@@ -12,7 +12,7 @@
 
      To add an entry: copy one { ... } block in CATALOG, paste it at the top (newest first), change the values.
        code     : catalogue number, e.g. "ARM0061". Releases and items share one numbering
-       artist   : artist, author or maker ("" = none)
+       artist   : author or maker (shown as "Author") ("" = none)
        title    : title of the entry
        type     : "Release" (music) or "Item" (zines, prints, apparel, goods). Decides the tab
        format   : "Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"... (the filter lists whatever is used)
@@ -58,12 +58,12 @@ const PAGE = {
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
   browserTitle: "ARM5A Catalog",
   sideTab: "CATALOG",            // text on the vertical tab. "" = no tab
-  title: "ARM5A catalogue and shop",
+  title: "ARM5A catalogue",
   currency: "\u20ac",           // shown before every price
   tabs: { release: "Releases", item: "Items" },
   showSort: false,               // true shows Sort (Featured / Latest / Catalogue no.) in the controls
   formats: ["Vinyl", "CD", "Cassette", "Zine", "Print", "Apparel", "Goods"],   // the Format filter always lists these, in this order (and any other format used in CATALOG)
-  columns: { code: "No.", artist: "Artist", title: "Title", format: "Format", year: "Year", status: "" },
+  columns: { code: "No.", artist: "Author", title: "Title", format: "Format", year: "Year", price: "Price", status: "" },
   statusText: { "available": "Add", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
   shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on every entry page. "" = none
   bag: {
@@ -364,15 +364,16 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     paintCount();
 
     // ---- the list ----
-    var cols = ['code', 'artist', 'title', 'format', 'year', 'status'];
+    var cols = ['code', 'artist', 'title', 'format', 'year', 'price', 'status'];
     var thr = $('thr');
-    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'format' || k === 'year') ? 'hide-m' : (k === 'artist' ? 'hide-m' : ''), PAGE.columns[k]); th.scope = 'col'; if (k === 'status') th.className = 'y'; thr.appendChild(th); });
+    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'format' || k === 'year') ? 'hide-m' : (k === 'artist' ? 'hide-m' : ''), PAGE.columns[k]); th.scope = 'col'; if (k === 'status' || k === 'price') th.className = 'y'; thr.appendChild(th); });
     var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
 
+    function st0(e){ return e.status === 'available' || e.status === 'preorder' || e.status === 'sold out'; }
     function statusCell(e){
       var td = el('td', 's'), st = e.status;
       function link(t, h){ var a = el('a', null, t + ' \u2197'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function(ev){ ev.stopPropagation(); }); return a; }
-      if (canAdd(e)) { td.appendChild(document.createTextNode(money(e))); var b = el('button', 'addb', '+ ' + (st === 'preorder' ? ST.preorder : ST.available)); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
+      if (canAdd(e)) { var b = el('button', 'addb', '+ ' + (st === 'preorder' ? ST.preorder : ST.available)); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
       else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); if (e.listen) td.appendChild(link(ST.listen, e.listen)); }
       else if (st === 'listen') { if (e.listen) td.appendChild(link(ST.listen, e.listen)); else td.appendChild(el('span', 'off', ST.listen)); }
       else td.appendChild(el('span', 'off', ST[st] || st || ''));
@@ -386,7 +387,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var tt = el('td', 't'), tn = el('span', null, e.title); tt.appendChild(tn);
       var ar = el('span', 'pl', [e.artist, e.code, descr(e)].filter(Boolean).join(' \u00b7 ')); tt.appendChild(ar); tr.appendChild(tt);
       tr.appendChild(el('td', 'k hide-m', e.format || '\u2014')); tr.appendChild(el('td', 'k hide-m', e.year || '\u2014'));
-      tr.appendChild(statusCell(e));
+      tr.appendChild(el('td', 'y', e.price && st0(e) ? money(e) : '')); tr.appendChild(statusCell(e));
       tr.addEventListener('click', function(){ location.hash = '#' + slug(e); });
       tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); location.hash = '#' + slug(e); } });
       rowOf.set(e, tr); nameOf.set(e, { artist: an, title: tn });
