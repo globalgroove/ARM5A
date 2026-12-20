@@ -121,15 +121,15 @@ const PAGE = {
 .slot .plus{position:absolute;right:6px;bottom:6px;width:18px;height:18px;padding:0;background:var(--paper);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);font:400 12px/1 var(--value);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.75}
 .slot .plus::after{content:"";position:absolute;inset:-9px}   /* bigger touch area, same small look */
 .slot .plus:hover,.slot .plus:focus-visible,.slot .plus.ok{background:var(--ink);color:var(--paper);border-color:var(--ink);opacity:1;outline:none}
-.slot .meta + .meta.pr{padding-top:4px;text-transform:none;letter-spacing:.02em;opacity:1;font-size:12px}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph.has{background:color-mix(in srgb,var(--ink) 7%,var(--paper))}
 .slot .ph.has b{display:none}
 .slot .ph img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;display:block}   /* the whole cover, centred, with air on every side */
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
-.slot .meta{display:flex;justify-content:space-between;gap:10px;padding:6px 0 0;font:400 12px/1.35 var(--value)}
-.slot .meta b{font-weight:500}
-.slot .meta + .meta{padding-top:1px;opacity:.65;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.slot .meta{display:flex;justify-content:space-between;gap:10px;padding:9px 0 0}
+.slot .meta b{font:500 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase}   /* title and author: one typeface; the title carries the weight */
+.slot .meta + .meta{padding-top:2px;font:400 12px/1.35 var(--label);letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+.slot .meta + .meta.pr{margin-top:9px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);font:400 10px/1.4 var(--value);letter-spacing:.16em;opacity:.6}   /* technical line: format and price, small mono, quiet */
 .slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
 .slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
@@ -394,8 +394,8 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       a.appendChild(cw);
       var m1 = el('div', 'meta'), t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); m1.appendChild(el('b', null)); m1.firstChild.appendChild(t1); a.appendChild(m1);
       var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || '')); a.appendChild(m2);
-      var pr = e.status === 'sold out' ? ST['sold out'] : e.status === 'soon' ? ST.soon : e.status === 'listen' ? '' : [e.format, money(e)].filter(Boolean).join(' \u00b7 ');
-      if (pr) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, pr)); a.appendChild(m3); }
+      var pr = e.status === 'sold out' ? ST['sold out'] : e.status === 'soon' ? ST.soon : e.status === 'listen' ? '' : money(e);
+      if (e.format || pr) { var m3 = el('div', 'meta pr'); m3.appendChild(el('span', null, e.format || '')); m3.appendChild(el('span', null, pr)); a.appendChild(m3); }
       slotOf.set(e, a);
     });
 
