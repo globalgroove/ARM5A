@@ -372,7 +372,7 @@ const PAGE = {
 <title>ARM5A</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* STYLE SHEET. Same variables as the other pages. It moves to assets/css/style.css in the next step.
    --frame is the thickness of the outer lines of the tables: 1px = light, 3px = heavy like the printed sheet. */
@@ -465,7 +465,7 @@ main{grid-area:past;min-width:0}      /* upcoming and past events stack in the r
 .agenda th{font:400 14px/1.35 var(--label);letter-spacing:.14em;text-align:left;padding:2px 28px 2px 8px;vertical-align:top}
 .agenda td{width:1%;font:400 13px/1.4 var(--value);padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}
 .agenda tr:not(.yr){cursor:pointer}
-.agenda tr:not(.yr):hover>*,.agenda tr:has(.ev:focus-visible)>*{background:var(--hover);color:var(--paper)}   /* hover: a quiet grey */
+.agenda tr:not(.yr):hover>*,.agenda tr:has(.ev:focus-visible)>*{font-weight:700}   /* hover: the line turns bold (quiet, no colour change) */
 .agenda tr:not(.yr).on>*{background:var(--ink);color:var(--paper)}   /* the open row: black */
 .agenda .ev{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
 .agenda .ev:focus-visible{outline:2px solid var(--paper);outline-offset:1px}
@@ -490,8 +490,8 @@ main{grid-area:past;min-width:0}      /* upcoming and past events stack in the r
 .agenda.up tr>th:first-child{border-left-width:1px}
 .agenda.up tr>td:last-child{border-right-width:1px}
 .agenda.up tr:first-child>*{background:var(--ink);color:var(--paper)}   /* the very next event is solid black */
-.agenda.up tr:hover>*{background:var(--hover);color:var(--paper)}
-.agenda.up tr.on>*{background:var(--ink);color:var(--paper)}   /* hover grey, open row black */
+.agenda.up tr:hover>*{font-weight:700}
+.agenda.up tr.on>*{background:var(--ink);color:var(--paper)}   /* hover bold, open row black */
 .agenda.up tr.ev-inline>*{border:0}
 .agenda.up td{font-size:14px;padding:7px 8px 6px 0}
 .agenda .pl{display:block;margin-top:1px;font:400 12px/1.4 var(--value);letter-spacing:.04em;opacity:.7}
