@@ -67,7 +67,7 @@ const PAGE = {
   statusText: { "available": "Add", "preorder": "Preorder", "sold out": "Sold out", "listen": "Listen", "soon": "Soon" },
   shippingNote: "Shipped by hand from Porto. Postage is added in the bag.",   // on every entry page. "" = none
   bag: {
-    orderEmail: "",              // WHERE ORDERS ARRIVE: your email address. Empty = the "Send" button stays off (copying the order still works)
+    orderEmail: "superscooperstudio@gmail.com",   // WHERE ORDERS ARRIVE: your email address. Empty = the "Send" button stays off (copying the order still works)
     subject: "ARM5A order",      // start of the email subject; the order reference follows
     zones: [["Portugal", 3], ["Europe", 6], ["Rest of the world", 12]],   // [ "name", postage for the whole order ]. EXAMPLE RATES: set yours
     maxQty: 9,                   // most copies of one entry in the bag
@@ -133,15 +133,20 @@ const PAGE = {
 .tbl tr.it.on td.s a{color:var(--paper)}
 /* covers */
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 14px}
-.slot{display:block;text-decoration:none;color:inherit}
+.slot{display:block;color:inherit}
+.slot a{color:inherit;text-decoration:none}
+.slot .lk{display:block}
+.slot .tt:hover{-webkit-text-stroke:.45px currentColor}
+.slot .rt{white-space:nowrap;text-align:right}
+.slot .addb{margin-left:8px;font-size:inherit;text-transform:inherit;letter-spacing:inherit}
 .slot .ph{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper)}
 .slot .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .slot .ph b{position:absolute;left:7px;top:6px;font:500 11px/1 var(--value);letter-spacing:.06em}
 .slot .meta{display:flex;justify-content:space-between;gap:10px;padding:6px 0 0;font:400 12px/1.35 var(--value)}
 .slot .meta b{font-weight:500}
 .slot .meta + .meta{padding-top:1px;opacity:.65;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.slot:hover .ph,.slot:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
-.slot:focus-visible{outline:none}
+.slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
+.slot .lk:focus-visible{outline:none}
 .slot[hidden]{display:none}
 .v-text .slots{display:none}
 .v-covers .tbl{display:none}
@@ -376,12 +381,16 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       tr.addEventListener('click', function(){ location.hash = '#' + slug(e); });
       tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); location.hash = '#' + slug(e); } });
       rowOf.set(e, tr); nameOf.set(e, { artist: an, title: tn });
-      var a = el('a', 'slot'); a.href = '#' + slug(e);
+      var a = el('div', 'slot'), lk = el('a', 'lk'); lk.href = '#' + slug(e); lk.setAttribute('aria-label', e.title);
       var ph = el('div', 'ph'); if (e.code) ph.appendChild(el('b', null, e.code));
       if (e.cover) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + e.cover; ph.appendChild(im); }
-      a.appendChild(ph);
-      var m1 = el('div', 'meta'); m1.appendChild(el('b', null, e.title)); a.appendChild(m1);
-      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, [e.artist].filter(Boolean).join(''))); m2.appendChild(el('span', null, e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? ST.listen : e.status === 'soon' ? ST.soon : money(e))); a.appendChild(m2);
+      lk.appendChild(ph); a.appendChild(lk);
+      var m1 = el('div', 'meta'), t1 = el('a', 'tt', e.title); t1.href = '#' + slug(e); m1.appendChild(el('b', null)); m1.firstChild.appendChild(t1); a.appendChild(m1);
+      var m2 = el('div', 'meta'); m2.appendChild(el('span', null, e.artist || ''));
+      var rt = el('span', 'rt');
+      if (canAdd(e)) { rt.appendChild(document.createTextNode(money(e))); var ab = el('button', 'addb', '+ ' + (e.status === 'preorder' ? ST.preorder : ST.available)); ab.type = 'button'; ab.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); ab.addEventListener('click', function(){ add(e, ab); }); rt.appendChild(ab); }
+      else rt.textContent = e.status === 'sold out' ? ST['sold out'] : e.status === 'listen' ? ST.listen : e.status === 'soon' ? ST.soon : money(e);
+      m2.appendChild(rt); a.appendChild(m2);
       slotOf.set(e, a);
     });
 
