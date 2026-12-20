@@ -6,38 +6,46 @@
 
 <!-- #####################################################################
      ARCHIVE PAGE  (archive/index.html)  -  concerts recorded live, to hear on the site.
+     Same logic as the catalogue (list or covers, filter, search, one page per entry), without the shop, and with the player.
      You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
 
      To add a recording: copy one { ... } block in RECORDINGS, paste it at the end, change the values.
+       code     : the archive number, e.g. "ARC-001" (optional)
        date     : the date of the event, year first: "2025 . 03 . 18". The list sorts itself, newest first
        title    : the line-up, as in the agenda: "TV DINNER, MAURICIO MOQUILLAZA"
        event    : the name of the event, if it has one (optional): "Songs for Nothing"
        src      : the audio file, a full web address, e.g. "https://archive.org/download/arm5a-2025-03-18/tv-dinner.opus"
-                  (or a file in this repository, relative to the site root, e.g. "assets/audio/250318.mp3")
+                  (or a file in this repository, relative to the site root, e.g. "assets/audio/250318.mp3"). "" = not online yet
        srcAlt   : the same recording as MP3, for older browsers (optional)
-       poster   : the poster of the event, relative to the site root, e.g. "assets/img/agenda/250318-tv-dinner.webp". "" = dotted placeholder
+       poster   : the poster of the event, relative to the site root, e.g. "assets/img/agenda/250318-tv-dinner.webp". "" = empty tile
+       length   : the length, e.g. "1:02:10" (optional; it is read from the file by itself when the recording is opened or played)
        recorded : who recorded it / how (optional): "Recorded by ARM5A, stereo pair"
        note     : a short text (optional). Simple HTML works, e.g. <em>italic</em>
        acts     : the acts with the time they start, so that a click jumps there (optional)
                   [ { t: "0:00", name: "TV Dinner" }, { t: "31:20", name: "Mauricio Moquillaza" } ]
-     The length of a recording is read from the file by itself.
      Rules: keep the quotation marks "like this" and the commas at line ends.
      Files of about an hour: Opus at 64 kbps is about 30 MB. Host them where they are free to stream (archive.org, a storage bucket).
      ##################################################################### -->
 <script>
 const RECORDINGS = [
-  /* { date: "2025 . 03 . 18", title: "", event: "", src: "", srcAlt: "", poster: "", recorded: "", note: "", acts: [] }, */
+  /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", event: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
+  /* ---- fictional recordings, only to see the page full: delete these four ---- */
+  { code: "ARC-004", date: "2026 . 10 . 31", title: "CANTO MUDO, LODO", event: "Noite de Teste", src: "", srcAlt: "", poster: "", length: "", recorded: "Recorded by ARM5A, stereo pair", note: "", acts: [ { t: "0:00", name: "Canto Mudo" }, { t: "0:08", name: "Lodo" } ] },
+  { code: "ARC-003", date: "2025 . 11 . 22", title: "MARÉ SECA, SALINA, PRAIA FANTASMA", event: "Festival Exemplo", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-002", date: "2025 . 05 . 09", title: "OS RAPAZES DO CAIS", event: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-001", date: "2024 . 12 . 14", title: "FERRO VELHO SOUND SYSTEM", event: "Dub Exemplo", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
 ];
 
 const PAGE = {
   root: "../",                   // path back to the site root (one folder down)
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
+  title: "ARM5A archive",        // the heading of the page
   browserTitle: "ARM5A Archive",
   sideTab: "ARCHIVE",            // text on the vertical tab. "" = no tab
-  columns: { date: "Data", title: "Line-Up", event: "Event" },
-  labels: { event: "Event", lineup: "Line-Up", date: "Data", length: "Length", recorded: "Recorded" },
+  columns: { code: "No.", title: "Line-Up", event: "Event", date: "Date", length: "Length", action: "" },
+  labels: { code: "No.", event: "Event", lineup: "Line-Up", date: "Date", length: "Length", recorded: "Recorded" },
   playLabel: "Play", pauseLabel: "Pause",
-  notOnline: "Not online yet",   // shown for a recording with no file
+  notOnline: "Not online",       // shown for a recording with no file
   emptyText: "In preparation"    // shown while the list is empty
 };
 </script>
@@ -48,30 +56,164 @@ const PAGE = {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/pages.css">
+<style>
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px;margin:0 0 14px}
+.head h1{margin:0;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase}
+.head p{margin:0;font:400 12px var(--value);opacity:.7}
+/* controls: the tabs (the two parts of the catalogue) on the left; look and filter, boxed, on the right */
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:12px 28px;margin:0 0 14px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.ctl .cg{display:flex;align-items:center;gap:9px}
+.ctl .lbl{font:400 10px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button,.fbtn{background:var(--paper);color:var(--ink);border:0;margin:0;padding:6px 12px;font:500 11px/1 var(--value);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button:hover,.seg button:focus-visible,.fbtn:hover,.fbtn:focus-visible{font-weight:700}
+.seg button[aria-pressed=true],.fbtn[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.fbtn{border:1px solid var(--ink);display:inline-flex;align-items:center;gap:8px;padding:6px 14px}
+.fbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.fbtn b{font:500 10px/1 var(--value);background:var(--ink);color:var(--paper);padding:2px 5px}
+.fbtn[aria-expanded=true] b{background:var(--paper);color:var(--ink)}
+.fbtn b[hidden]{display:none}
+.sortg[hidden]{display:none}
+.grpc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.grpc button{background:none;border:0;padding:1px 0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
+.grpc button:hover,.grpc button:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.grpc button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.fpanel{border:1px solid var(--ink);margin:0 0 16px;padding:14px 16px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 56px;align-items:start;font:400 12px/1.5 var(--value)}
+.fpanel[hidden]{display:none}
+.fpanel h3{margin:0 0 6px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
+.fpanel label{display:flex;gap:7px;align-items:baseline;cursor:pointer;padding:1px 0}
+.fpanel label i{font-style:normal;opacity:.55;margin-left:auto;padding-left:14px}
+.fpanel label.z{opacity:.45}
+.fpanel input{accent-color:var(--ink);margin:0}
+.fpanel .fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 28px}
+.fpanel .act2{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);padding-top:10px}
+.fpanel .act2 button{background:none;border:0;padding:0;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* the list */
+.tbl td.t .ar{display:block;font:400 11px/1.3 var(--value);letter-spacing:.04em;text-transform:none;opacity:.7}
+.tbl td.a{white-space:normal;font:400 14px/1.35 var(--label);letter-spacing:.14em;text-transform:uppercase;min-width:9em}
+.addb{background:none;border:0;padding:0;margin:0 0 0 10px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.addb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tbl tr.on .addb{color:var(--paper)}
+.one .acts2 .addb{margin:0;font:400 12px/1.4 var(--value)}
+.tbl td.s{text-align:right}
+.tbl td.s a{text-decoration:underline;text-underline-offset:3px;margin-left:10px}
+.tbl td.s .off{opacity:.6}
+.tbl td.t{width:auto}
+.tbl tr.it.on td.s a{color:var(--paper)}
+/* covers */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 18px}
+.slot{display:block;color:inherit}
+.slot a{color:inherit;text-decoration:none}
+.slot .lk{display:block}
+.slot .tt:hover{-webkit-text-stroke:.45px currentColor}
+.slot .cw{position:relative}
+.slot .tag{position:absolute;font:400 10px/1 var(--value);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}   /* plain printed-looking text on the tile: no box, no fill */
+.slot .tag.no{left:8px;top:8px;opacity:.5}
+.slot .tag.note{right:8px;top:8px;opacity:.8}   /* the top right corner is for special notices only */
+.slot .tag.buy{right:8px;bottom:8px;display:flex;align-items:baseline}
+.slot .tag.buy .ad{background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;opacity:.55;cursor:pointer;position:relative}
+.slot .tag.buy .ad::after{content:"";position:absolute;inset:-10px -8px}
+.slot .tag.buy .ad:hover,.slot .tag.buy .ad:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px;outline:none}
+.slot .ph{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink)}
+.slot .ph.has{background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+.slot .ph img{position:absolute;inset:13% 12% 19% 12%;width:76%;height:68%;object-fit:contain;display:block}   /* the whole cover, centred, with air on every side */
+.slot .meta{padding:11px 0 0}
+.slot .meta .au{display:block;font:400 11px/1.35 var(--label);letter-spacing:.08em;text-transform:uppercase;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .ttl{font:400 14px/1.3 var(--label);letter-spacing:.01em;padding:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .ttl a{display:block;overflow:hidden;text-overflow:ellipsis}
+.slot .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 12px/1.35 var(--label);letter-spacing:.01em;padding:3px 0 0}
+.slot .sub .sp{opacity:.5}
+.slot .sub .pz{font:400 12px/1.35 var(--value);letter-spacing:.02em;white-space:nowrap}
+.slot .lk:hover .ph,.slot .lk:focus-visible .ph{outline:2px solid var(--ink);outline-offset:2px}
+.slot .lk:focus-visible{outline:none}
+.slot[hidden]{display:none}
+.v-text .slots{display:none}
+.v-covers .tbl{display:none}
+.v-covers .tbl+.slots{display:grid}
+/* one entry */
+.one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
+.one .cv{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink);width:100%}
+.one .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.one .cv.has{aspect-ratio:auto;background:none}
+.one .cv.has img{position:static;height:auto}
+.one .cv.has b{display:none}
+.one .cv b{position:absolute;left:10px;top:9px;font:400 11px/1 var(--value);letter-spacing:.12em;opacity:.5}
+.one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
+.one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
+.one .specs{max-width:420px}
+.one .specs dt{opacity:.6;color:var(--ink)}
+.one .specs dd{color:var(--ink)}
+.one .desc{max-width:520px;margin:16px 0 0;font:400 15px/1.55 var(--label)}
+.one .acts2{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:400 12px/1.4 var(--value)}
+.one .acts2 a{text-decoration:underline;text-underline-offset:3px}
+.one .acts2 .addb{margin:0;font:400 12px/1.4 var(--value)}
+.one .lplay{display:flex;align-items:center;gap:14px;margin:18px 0 0;font:400 12px/1.4 var(--value);border-top:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rule) 45%,transparent);padding:9px 0}
+.one .lplay[hidden]{display:none}
+.one .lplay .pbtn{background:none;border:0;padding:0;font:500 11px/1 var(--value);letter-spacing:.16em;text-transform:uppercase;color:inherit;cursor:pointer;min-width:4.2em;text-align:left}
+.one .lplay .pbtn:hover,.one .lplay .pbtn:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}
+.one .lplay input{flex:1;min-width:0;accent-color:var(--ink);height:14px;margin:0}
+.one .lplay .ptm{white-space:nowrap;opacity:.7;font-size:11px}
+.one .lplay.frame{display:block;padding:0;border:0}
+.one .lplay iframe{width:100%;height:140px;border:0;display:block}
+.one .ship{margin:10px 0 0;font:400 10px/1.5 var(--value);letter-spacing:.04em;opacity:.55}
+.back{display:inline-block;margin:0 0 14px;font:400 10px/1.4 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--rule);text-decoration:none}
+.back:hover,.back:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.tbl td.s{text-align:right}
+.tbl td.s .off{opacity:.6}
+.tbl tr.it.playing td.t span:first-child{-webkit-text-stroke:.55px currentColor}
+@media (max-width:760px){
+  .fpanel{grid-template-columns:minmax(0,1fr)}
+  .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot .meta .au,.slot .ttl,.slot .ttl a{white-space:normal}
+  .slot .tag.no,.slot .tag.note{top:7px}
+  .slot .tag.no{left:7px}
+  .slot .tag.note,.slot .tag.buy{right:7px}
+  .slot .tag.buy{bottom:7px}
+  .one-cols{grid-template-columns:minmax(0,1fr);gap:18px}
+  .tbl td.s a{margin-left:6px}
+}
+</style>
 </head>
 <body>
 <div class="page" id="top">
   <nav class="site" id="site"></nav>
   <div class="tabs-side" id="tabs-side"></div>
-  <h1 class="sr">Archive</h1>
-  <div class="cols">
-    <aside id="aside">
-      <div class="detail" id="detail" hidden>
-        <button type="button" class="close" id="d-close" aria-label="Close">&times;</button>
-        <div class="poster" id="d-poster"><img id="d-img" alt="" hidden></div>
-        <div class="body">
-          <dl class="specs" id="d-specs"></dl>
-          <div id="d-text"></div>
-          <table class="acts" id="d-acts" hidden><tbody></tbody></table>
-          <button type="button" class="act" id="d-play"></button>
-        </div>
+
+  <section id="cat">
+    <div class="head"><h1 id="h-title"></h1><p id="h-stats"></p></div>
+    <div class="bar">
+      <div class="ctl" id="ctl">
+        <div class="cg"><div class="seg"><button type="button" data-l="text">Text</button><button type="button" data-l="covers">Covers</button></div></div>
+        <button type="button" class="fbtn" id="f-open" aria-expanded="false" aria-controls="fpanel"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 3 H13 M3.5 7 H10.5 M6 11 H8"/></svg>Filter<b id="f-n" hidden></b></button>
       </div>
-    </aside>
-    <main>
-      <table class="tbl" id="list"><thead><tr><th scope="col" id="h-date"></th><th scope="col" id="h-title"></th><th scope="col" id="h-event" class="hide-m"></th></tr></thead><tbody id="rows"></tbody></table>
-      <p class="empty" id="empty" hidden></p>
-    </main>
-  </div>
+    </div>
+    <div class="fpanel" id="fpanel" hidden>
+      <div><h3>Show</h3><label><input type="radio" name="online" value="0"> All <i id="n-all"></i></label><label><input type="radio" name="online" value="1"> Online <i id="n-on"></i></label></div>
+      <div><h3>Year</h3><div class="fmt" id="f-year"></div></div>
+      <div class="act2 grpc"><button type="button" id="f-clear">Clear</button><button type="button" id="f-show">Show</button></div>
+    </div>
+    <div id="out" class="v-text">
+      <table class="tbl" id="list"><thead><tr id="thr"></tr></thead><tbody id="rows"></tbody></table>
+      <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <section id="one" class="one" hidden>
+    <a class="back" href="#" id="back">&larr; Archive</a>
+    <div class="one-cols">
+      <div class="cv" id="o-cv"><b id="o-no"></b><img id="o-img" alt="" hidden></div>
+      <div>
+        <h2 id="o-title"></h2>
+        <p class="by" id="o-by"></p>
+        <dl class="specs" id="o-specs"></dl>
+        <div class="acts2" id="o-acts"></div>
+        <div class="desc" id="o-text"></div>
+        <table class="acts" id="o-lineup" hidden><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div class="player" id="player" hidden>
@@ -87,115 +229,226 @@ const PAGE = {
 <script src="../assets/js/pages.js"></script>
 <script>
 (function(){
-  applyTheme(PAGE.theme);
-  document.title = PAGE.browserTitle;
-  buildSite(PAGE.root, 'archive/', PAGE.sideTab);
+  try {
+    applyTheme(PAGE.theme);
+    document.title = PAGE.browserTitle;
+    buildSite(PAGE.root, 'archive/', PAGE.sideTab);
+    var state = { look: 'text', online: 0, years: [] };
+    var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
+    var audio = $('audio'), player = $('player'), playing = null;
 
-  var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
-  var rows = $('rows'), detail = $('detail'), img = $('d-img'), poster = $('d-poster'), audio = $('audio'), player = $('player');
-  var items = [], cur = null, playing = null;
+    function dateKey(d){ return String(d).replace(/\D/g, ''); }
+    function yearOf(r){ return dateKey(r.date).slice(0, 4); }
+    var R = RECORDINGS.slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; });
+    function slug(r){ return String(r.code || (r.date + ' ' + r.title)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    function isOn(r){ return !!r.src; }
+    function sameRec(a, b){ return a && b && a.src === b.src && a.date === b.date && a.title === b.title; }
+    function url(u){ return /^(https?:)?\/\//.test(u) ? u : PAGE.root + u; }
+    function isPlaying(r){ return !audio.paused && sameRec(r, playing); }
+    var hayOf = new Map();
+    R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.event, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
 
-  function dateKey(d){ return String(d).replace(/\D/g, ''); }
-  var recs = RECORDINGS.slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; });
-  if (!recs.length) { var em = $('empty'); em.hidden = !PAGE.emptyText; em.textContent = PAGE.emptyText; $('list').hidden = true; }
-
-  ['date', 'title', 'event'].forEach(function(k){ $('h-' + k).textContent = PAGE.columns[k]; });
-  recs.forEach(function(r){
-    var tr = el('tr', 'it'), tt = el('td', 't'), nm = el('span', null, r.title);
-    tt.appendChild(nm); tt.appendChild(el('span', 'pl', r.event || ''));
-    var dt = el('td', 'c', r.date);
-    tr.appendChild(dt); tr.appendChild(tt); tr.appendChild(el('td', 'k hide-m', r.event || '\u2014'));
-    tr.tabIndex = 0;
-    tr.addEventListener('click', function(){ pick(r, tr); });
-    tr.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); pick(r, tr); } });
-    rows.appendChild(tr);
-    items.push({ r: r, tr: tr, nm: nm, hay: norm([r.title, r.event, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' ')) });
-  });
-  var none = el('tr', 'none'), nt = el('td', null, 'No results'); nt.colSpan = 3; none.appendChild(nt); none.hidden = true; rows.appendChild(none);
-
-  function hit(node, text, terms){
-    node.textContent = ''; var n = norm(text), spans = [];
-    terms.forEach(function(t){ var k = n.indexOf(t); if (k > -1) spans.push([k, k + t.length]); });
-    spans.sort(function(a, b){ return a[0] - b[0]; }); var pos = 0;
-    spans.forEach(function(r){ if (r[0] < pos) return; node.appendChild(document.createTextNode(text.slice(pos, r[0]))); node.appendChild(el('mark', 'hit', text.slice(r[0], r[1]))); pos = r[1]; });
-    node.appendChild(document.createTextNode(text.slice(pos)));
-  }
-  // search (magnifier, top right): every word must be found
-  var search = buildSearch('Search the archive', function(terms){
-    var shown = 0;
-    items.forEach(function(x){ var ok = terms.every(function(t){ return x.hay.indexOf(t) > -1; }); x.tr.hidden = !ok; if (ok) shown++; hit(x.nm, x.r.title, ok ? terms : []); });
-    none.hidden = shown > 0 || !recs.length; search.count(shown);
-    if (cur && narrow()) { var sel = items.filter(function(x){ return x.r === cur; })[0]; if (sel && sel.tr.hidden) closePanel(); }
-  });
-  if (!recs.length) search.show(false);
-  function pick(r, tr){ if (narrow() && cur === r) { closePanel(); return; } open(r, tr); }
-  function closePanel(){ detail.hidden = true; cur = null; items.forEach(function(x){ x.tr.classList.remove('on'); }); undockPanel(detail, $('aside')); }
-
-  function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', '', label)); var dd = el('dd', cls || '', value); dl.appendChild(dd); return dd; }
-  function sameRec(a, b){ return a && b && a.src === b.src && a.date === b.date; }
-
-  function open(r, tr){
-    cur = r;
-    items.forEach(function(x){ x.tr.classList.toggle('on', x.r === r); });
-    var L = PAGE.labels, dl = $('d-specs'); dl.innerHTML = '';
-    spec(dl, L.event, r.event); spec(dl, L.lineup, r.title); spec(dl, L.date, r.date, 'q');
-    var lenDd = spec(dl, L.length, r.src ? (r.length || '...') : '');
-    spec(dl, L.recorded, r.recorded);
-    if (r.src && !r.length) { var pr = new Audio(); pr.preload = 'metadata'; pr.src = PAGE.root && !/^https?:/.test(r.src) ? PAGE.root + r.src : r.src; pr.addEventListener('loadedmetadata', function(){ r.length = fmtTime(pr.duration); if (cur === r && lenDd) lenDd.textContent = r.length; }); pr.addEventListener('error', function(){ if (cur === r && lenDd) lenDd.textContent = ''; }); }
-    if (r.poster) { img.hidden = false; img.alt = r.title; img.src = PAGE.root + r.poster; img.onload = function(){ poster.style.setProperty('--ar', img.naturalWidth + '/' + img.naturalHeight); }; img.onerror = function(){ img.hidden = true; }; }
-    else { img.hidden = true; poster.style.setProperty('--ar', '3/4'); }
-    var tx = $('d-text'); tx.innerHTML = ''; if (r.note) { var p = el('p'); p.innerHTML = r.note; tx.appendChild(p); }
-    var at = $('d-acts'), tb = at.tBodies[0]; tb.innerHTML = '';
-    (r.acts || []).forEach(function(a){ var t = el('tr'); t.appendChild(el('td', 'tm', a.t)); t.appendChild(el('td', '', a.name)); t.addEventListener('click', function(){ if (r.src) play(r, parseTime(a.t)); }); t.dataset.s = parseTime(a.t); tb.appendChild(t); });
-    at.hidden = !(r.acts && r.acts.length);
-    var pb = $('d-play'); pb.hidden = false; pb.disabled = !r.src; pb.textContent = r.src ? (playing && sameRec(playing, r) && !audio.paused ? PAGE.pauseLabel : PAGE.playLabel) + ' \u25B6' : PAGE.notOnline;
-    detail.hidden = false;
-detail.classList.toggle('nocover', !(r.poster));     dockPanel(detail, $('aside'), tr, 3);
-  }
-
-  // ---- player ----
-  function url(r){ return /^(https?:)?\/\//.test(r.src) ? r.src : PAGE.root + r.src; }
-  function play(r, at){
-    if (!sameRec(playing, r)) {
-      playing = r; audio.innerHTML = '';
-      audio.src = url(r);
-      if (r.srcAlt) { var s = document.createElement('source'); s.src = /^(https?:)?\/\//.test(r.srcAlt) ? r.srcAlt : PAGE.root + r.srcAlt; audio.appendChild(s); }
+    // ---- the address keeps the choices ----
+    function readURL(){
+      var q = new URLSearchParams(location.search);
+      if (q.get('look') === 'covers') state.look = 'covers';
+      state.online = q.get('online') === '1' ? 1 : 0;
+      state.years = q.getAll('year');
+      return q.get('q') || '';
     }
-    player.hidden = false; document.body.classList.add('has-player');
-    $('p-now').innerHTML = ''; $('p-now').textContent = r.title; if (r.event) { var sp = el('span', '', '  ' + r.event); $('p-now').appendChild(sp); }
-    var go = function(){ if (at != null) audio.currentTime = at; audio.play().catch(function(){}); };
-    if (audio.readyState > 0 || at == null) go(); else audio.addEventListener('loadedmetadata', function f(){ audio.removeEventListener('loadedmetadata', f); go(); });
-    if (at == null) audio.play().catch(function(){});
-    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.event || r.title, artist: r.title, album: 'ARM5A Archive' }); } catch(e){} }
-  }
-  function toggle(){ if (!playing) return; if (audio.paused) audio.play().catch(function(){}); else audio.pause(); }
-  $('d-play').addEventListener('click', function(){ if (!cur || !cur.src) return; if (sameRec(playing, cur)) toggle(); else play(cur); });
-  $('p-play').addEventListener('click', toggle);
-  function sync(){
-    var on = !audio.paused;
-    $('p-play').textContent = on ? PAGE.pauseLabel : PAGE.playLabel; $('p-play').setAttribute('aria-pressed', on);
-    items.forEach(function(x){ x.tr.classList.toggle('playing', on && sameRec(x.r, playing)); });
-    if (cur && cur.src) $('d-play').textContent = (sameRec(playing, cur) && on ? PAGE.pauseLabel : PAGE.playLabel) + ' \u25B6';
-  }
-  audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
-  audio.addEventListener('timeupdate', function(){
-    var d = audio.duration, p = d ? audio.currentTime / d : 0;
-    $('p-fill').style.width = (p * 100) + '%'; $('p-track').setAttribute('aria-valuenow', Math.round(p * 100));
-    $('p-time').textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(d);
-    if (cur && sameRec(cur, playing)) { var rs = $('d-acts').tBodies[0].rows, on = -1; for (var i = 0; i < rs.length; i++) if (+rs[i].dataset.s <= audio.currentTime) on = i; for (var j = 0; j < rs.length; j++) rs[j].classList.toggle('on', j === on); }
-  });
-  audio.addEventListener('error', function(){ if (audio.getAttribute('src') || audio.currentSrc) $('p-now').textContent = 'File not found'; });
-  function seekAt(x){ var r = $('p-track').getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * audio.duration; }
-  var drag = false, tk = $('p-track');
-  tk.addEventListener('pointerdown', function(e){ drag = true; tk.setPointerCapture(e.pointerId); seekAt(e.clientX); });
-  tk.addEventListener('pointermove', function(e){ if (drag) seekAt(e.clientX); });
-  tk.addEventListener('pointerup', function(){ drag = false; });
-  tk.addEventListener('keydown', function(e){ if (!audio.duration) return; if (e.key === 'ArrowRight') audio.currentTime += 10; if (e.key === 'ArrowLeft') audio.currentTime -= 10; });
-  document.addEventListener('keydown', function(e){ if (e.code === 'Space' && playing && !/^(BUTTON|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); toggle(); } });
+    function writeURL(){
+      var q = new URLSearchParams();
+      if (state.look !== 'text') q.set('look', state.look);
+      if (state.online) q.set('online', '1');
+      state.years.forEach(function(y){ q.append('year', y); });
+      var t = search.terms().join(' '); if (t) q.set('q', t);
+      var s = q.toString(); try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
+    }
 
-  $('d-close').addEventListener('click', closePanel);
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !detail.hidden && narrow()) closePanel(); });
-  if (items.length && !narrow()) open(items[0].r, items[0].tr);
+    // ---- the list (text) and the tiles (covers) ----
+    var cols = ['code', 'title', 'event', 'date', 'length', 'action'];
+    var thr = $('thr');
+    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'event' || k === 'length' || k === 'date') ? 'hide-m' : '', PAGE.columns[k]); th.scope = 'col'; if (k === 'action' || k === 'length') th.className += ' y'; thr.appendChild(th); });
+    var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
+
+    function playLabel(r){ return isPlaying(r) ? PAGE.pauseLabel : PAGE.playLabel; }
+    var rowOf = new Map(), slotOf = new Map(), nameOf = new Map(), btns = new Map(), lenOf = new Map();
+    function go(r){ location.hash = '#' + slug(r); }
+    function toggleRec(r){ if (!isOn(r)) return; if (sameRec(playing, r)) toggle(); else play(r); }
+    R.forEach(function(r){
+      var tr = el('tr', 'it'); tr.tabIndex = 0;
+      tr.appendChild(el('td', 'c hide-m', r.code || '\u2014'));
+      var tt = el('td', 't'), tn = el('span', null, r.title); tt.appendChild(tn);
+      tt.appendChild(el('span', 'pl', [r.event, r.date].filter(Boolean).join(' \u00b7 '))); tr.appendChild(tt);
+      tr.appendChild(el('td', 'k hide-m', r.event || '\u2014'));
+      tr.appendChild(el('td', 'k hide-m', r.date));
+      var tl = el('td', 'k y hide-m', r.length || '\u2014'); lenOf.set(r, [tl]); tr.appendChild(tl);
+      var ts = el('td', 's');
+      if (isOn(r)) { var b = el('button', 'addb', playLabel(r)); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + r.title); b.addEventListener('click', function(ev){ ev.stopPropagation(); toggleRec(r); }); ts.appendChild(b); btns.set(r, [b]); }
+      else ts.appendChild(el('span', 'off', PAGE.notOnline));
+      tr.appendChild(ts);
+      tr.addEventListener('click', function(){ go(r); });
+      tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); go(r); } });
+      rowOf.set(r, tr); nameOf.set(r, tn);
+      // tile
+      var a = el('div', 'slot'), cw = el('div', 'cw'), lk = el('a', 'lk'); lk.href = '#' + slug(r); lk.setAttribute('aria-label', r.title);
+      var ph = el('div', 'ph');
+      if (r.poster) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.onload = function(){ ph.classList.add('has'); }; im.onerror = function(){ im.remove(); }; im.src = PAGE.root + r.poster; ph.appendChild(im); }
+      lk.appendChild(ph); cw.appendChild(lk);
+      if (r.code) cw.appendChild(el('span', 'tag no', r.code));
+      if (!isOn(r)) cw.appendChild(el('span', 'tag note', PAGE.notOnline));
+      else { var bx = el('span', 'tag buy'), ab = el('button', 'ad', playLabel(r)); ab.type = 'button'; ab.setAttribute('aria-label', 'Play ' + r.title); ab.addEventListener('click', function(){ toggleRec(r); }); bx.appendChild(ab); cw.appendChild(bx); btns.get(r).push(ab); }
+      a.appendChild(cw);
+      var m1 = el('div', 'meta'); m1.appendChild(el('span', 'au', r.event || '\u00a0')); a.appendChild(m1);
+      var t1 = el('a', 'tt', r.title); t1.title = r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.appendChild(t1); a.appendChild(m2);
+      var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', r.date)); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
+      slotOf.set(r, a);
+    });
+    function setLength(r, text){ r.length = text; (lenOf.get(r) || []).forEach(function(n, i){ n.textContent = text || (i === 0 ? '\u2014' : ''); }); }
+    function probe(r, done){
+      if (r.length || !isOn(r)) { if (done) done(); return; }
+      var pr = new Audio(); pr.preload = 'metadata'; pr.src = url(r.src);
+      pr.addEventListener('loadedmetadata', function(){ if (isFinite(pr.duration)) setLength(r, fmtTime(pr.duration)); if (done) done(); });
+    }
+
+    function hit(node, text, terms){
+      node.textContent = ''; var n = norm(text), spans = [];
+      terms.forEach(function(t){ var k = n.indexOf(t); if (k > -1) spans.push([k, k + t.length]); });
+      spans.sort(function(a, b){ return a[0] - b[0]; }); var pos = 0;
+      spans.forEach(function(r){ if (r[0] < pos) return; node.appendChild(document.createTextNode(text.slice(pos, r[0]))); node.appendChild(el('mark', 'hit', text.slice(r[0], r[1]))); pos = r[1]; });
+      node.appendChild(document.createTextNode(text.slice(pos)));
+    }
+    function visible(exceptYear){
+      var terms = search.terms();
+      return R.filter(function(r){
+        if (state.online && !isOn(r)) return false;
+        if (!exceptYear && state.years.length && state.years.indexOf(yearOf(r)) < 0) return false;
+        return terms.every(function(t){ return hayOf.get(r).indexOf(t) > -1; });
+      });
+    }
+    var shown = 0;
+    function render(){
+      var terms = search.terms(), list = visible();
+      shown = list.length;
+      var rows = $('rows'), slots = $('slots'); rows.textContent = ''; slots.textContent = '';
+      list.forEach(function(r){ rows.appendChild(rowOf.get(r)); slots.appendChild(slotOf.get(r)); hit(nameOf.get(r), r.title, terms); });
+      none.hidden = shown > 0; nt.textContent = R.length ? 'No results' : PAGE.emptyText; rows.appendChild(none);
+      search.count(shown);
+      [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.setAttribute('aria-pressed', b.dataset.l === state.look); });
+      var nf = (state.online ? 1 : 0) + state.years.length, fn = $('f-n'); fn.hidden = !nf; fn.textContent = nf;
+      $('out').className = 'v-' + state.look;
+      var n = R.length, on = R.filter(isOn).length;
+      $('h-stats').textContent = n ? n + (n === 1 ? ' recording' : ' recordings') + ' \u00b7 ' + on + ' online' : '';
+      buildFilter(); writeURL(); syncBtns();
+    }
+
+    // ---- filter panel: Show and Year, each with "All" and counts ----
+    function buildFilter(){
+      $('n-all').textContent = R.length; $('n-on').textContent = R.filter(isOn).length;
+      [].forEach.call(document.getElementsByName('online'), function(x){ x.checked = (+x.value) === state.online; });
+      var box = $('f-year'); box.textContent = '';
+      var pool = visible(true), years = [];
+      R.forEach(function(r){ var y = yearOf(r); if (y && years.indexOf(y) < 0) years.push(y); });
+      function row(label, count, checked, zero, onchange){
+        var l = el('label', zero ? 'z' : null), i = el('input'); i.type = 'checkbox'; i.checked = checked; i.addEventListener('change', function(){ onchange(i.checked); });
+        l.appendChild(i); l.appendChild(document.createTextNode(label)); l.appendChild(el('i', null, String(count))); box.appendChild(l);
+      }
+      row('All', pool.length, !state.years.length, false, function(){ state.years = []; update(); });
+      years.forEach(function(y){
+        var c = pool.filter(function(r){ return yearOf(r) === y; }).length;
+        row(y, c, state.years.indexOf(y) > -1, !c, function(on){ var at = state.years.indexOf(y); if (on && at < 0) state.years.push(y); if (!on && at > -1) state.years.splice(at, 1); update(); });
+      });
+      $('f-show').textContent = 'Show ' + shown;
+    }
+    function update(){ render(); }
+    [].forEach.call(document.getElementsByName('online'), function(x){ x.addEventListener('change', function(){ state.online = +x.value; update(); }); });
+    $('f-open').addEventListener('click', function(){ var o = $('fpanel').hidden; $('fpanel').hidden = !o; $('f-open').setAttribute('aria-expanded', o); });
+    $('f-show').addEventListener('click', function(){ $('fpanel').hidden = true; $('f-open').setAttribute('aria-expanded', 'false'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('f-clear').addEventListener('click', function(){ state.online = 0; state.years = []; if (search.terms().length) search.clear(); else update(); });
+    [].forEach.call($('ctl').querySelectorAll('[data-l]'), function(b){ b.addEventListener('click', function(){ state.look = b.dataset.l; update(); }); });
+
+    var search = buildSearch('Search the archive', function(){ update(); });
+    var q0 = readURL();
+    $('h-title').textContent = PAGE.title;
+    if (!R.length) search.show(false);
+    if (state.years.length || state.online) { $('fpanel').hidden = false; $('f-open').setAttribute('aria-expanded', 'true'); }
+    R.forEach(function(r){ if (r.length) setLength(r, r.length); });
+
+    // ---- one recording: #arc-001 ----
+    var curOne = null;
+    function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); return dl.appendChild(el('dd', cls || null, value)); }
+    function paintOne(r){
+      var ac = $('o-acts'); ac.textContent = '';
+      if (isOn(r)) { var b = el('button', 'addb', playLabel(r)); b.type = 'button'; b.addEventListener('click', function(){ toggleRec(r); }); ac.appendChild(b); }
+      else ac.appendChild(el('span', null, PAGE.notOnline));
+    }
+    function showOne(r){
+      curOne = r; document.title = r.title + ' \u2014 ' + PAGE.browserTitle;
+      $('o-no').textContent = r.code || ''; $('o-title').textContent = r.title; $('o-by').textContent = r.event || '';
+      var img = $('o-img'); img.hidden = true; img.removeAttribute('src'); $('o-cv').classList.remove('has');
+      $('o-cv').hidden = false;
+      if (r.poster) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = r.title; img.src = PAGE.root + r.poster; }
+      var L = PAGE.labels, dl = $('o-specs'); dl.textContent = '';
+      spec(dl, L.code, r.code); spec(dl, L.event, r.event); spec(dl, L.date, r.date);
+      var lenDd = spec(dl, L.length, isOn(r) ? (r.length || '\u2026') : '');
+      if (isOn(r) && !r.length) probe(r, function(){ if (curOne === r && lenDd) lenDd.textContent = r.length || ''; });
+      spec(dl, L.recorded, r.recorded);
+      paintOne(r);
+      var tx = $('o-text'); tx.textContent = ''; if (r.note) { var p = el('p'); p.innerHTML = r.note; tx.appendChild(p); }
+      var at = $('o-lineup'), tb = at.tBodies[0]; tb.textContent = '';
+      (r.acts || []).forEach(function(a){ var t = el('tr'); t.appendChild(el('td', 'tm', a.t)); t.appendChild(el('td', '', a.name)); t.dataset.s = parseTime(a.t); t.addEventListener('click', function(){ if (isOn(r)) play(r, parseTime(a.t)); }); tb.appendChild(t); });
+      at.hidden = !(r.acts && r.acts.length);
+      $('cat').hidden = true; $('one').hidden = false; search.show(false); window.scrollTo(0, 0);
+    }
+    function route(){
+      var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
+      var r = h ? R.filter(function(x){ return slug(x) === h; })[0] : null;
+      if (r) showOne(r);
+      else { curOne = null; $('one').hidden = true; $('cat').hidden = false; search.show(!!R.length); document.title = PAGE.browserTitle; }
+    }
+    window.addEventListener('hashchange', route);
+    if (q0) search.set(q0); else update();
+    route();
+
+    // ---- player (the bar at the bottom) ----
+    function play(r, at){
+      if (!sameRec(playing, r)) {
+        playing = r; audio.innerHTML = '';
+        audio.src = url(r.src);
+        if (r.srcAlt) { var s = document.createElement('source'); s.src = url(r.srcAlt); audio.appendChild(s); }
+      }
+      player.hidden = false; document.body.classList.add('has-player');
+      $('p-now').textContent = r.title; if (r.event) $('p-now').appendChild(el('span', '', '  ' + r.event));
+      var start = function(){ if (at != null) audio.currentTime = at; audio.play().catch(function(){}); };
+      if (audio.readyState > 0 || at == null) start(); else { audio.addEventListener('loadedmetadata', function f(){ audio.removeEventListener('loadedmetadata', f); start(); }); audio.preload = 'metadata'; audio.load(); }
+      if (at == null) audio.play().catch(function(){});
+      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.event || r.title, artist: r.title, album: 'ARM5A Archive' }); } catch(e){} }
+    }
+    function toggle(){ if (!playing) return; if (audio.paused) audio.play().catch(function(){}); else audio.pause(); }
+    function syncBtns(){
+      btns.forEach(function(list, r){ list.forEach(function(b){ b.textContent = playLabel(r); }); });
+      R.forEach(function(r){ rowOf.get(r).classList.toggle('playing', isPlaying(r)); });
+      if (curOne) paintOne(curOne);
+    }
+    $('p-play').addEventListener('click', toggle);
+    function sync(){ var on = !audio.paused; $('p-play').textContent = on ? PAGE.pauseLabel : PAGE.playLabel; $('p-play').setAttribute('aria-pressed', on); syncBtns(); }
+    audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
+    audio.addEventListener('loadedmetadata', function(){ if (playing && !playing.length && isFinite(audio.duration)) setLength(playing, fmtTime(audio.duration)); });
+    audio.addEventListener('timeupdate', function(){
+      var d = audio.duration, p = d ? audio.currentTime / d : 0;
+      $('p-fill').style.width = (p * 100) + '%'; $('p-track').setAttribute('aria-valuenow', Math.round(p * 100));
+      $('p-time').textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(d);
+      if (curOne && sameRec(curOne, playing)) { var rs = $('o-lineup').tBodies[0].rows, on = -1; for (var i = 0; i < rs.length; i++) if (+rs[i].dataset.s <= audio.currentTime) on = i; for (var j = 0; j < rs.length; j++) rs[j].classList.toggle('on', j === on); }
+    });
+    audio.addEventListener('error', function(){ if (audio.getAttribute('src') || audio.currentSrc) $('p-now').textContent = 'File not found'; });
+    function seekAt(x){ var rc = $('p-track').getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (x - rc.left) / rc.width)) * audio.duration; }
+    var drag = false, tk = $('p-track');
+    tk.addEventListener('pointerdown', function(e){ drag = true; tk.setPointerCapture(e.pointerId); seekAt(e.clientX); });
+    tk.addEventListener('pointermove', function(e){ if (drag) seekAt(e.clientX); });
+    tk.addEventListener('pointerup', function(){ drag = false; });
+    tk.addEventListener('keydown', function(e){ if (!audio.duration) return; if (e.key === 'ArrowRight') audio.currentTime += 10; if (e.key === 'ArrowLeft') audio.currentTime -= 10; });
+    document.addEventListener('keydown', function(e){ if (e.code === 'Space' && playing && !/^(BUTTON|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); toggle(); } });
+  } catch (err) { var m = document.createElement('p'); m.textContent = 'This page could not start: ' + err.message; document.body.appendChild(m); throw err; }
 })();
 </script>
 </body>

@@ -187,12 +187,12 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 .bag-note{font:400 11px/1.55 var(--value);opacity:.65;max-width:620px;margin:0}
 /* one entry */
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
-.one .cv{position:relative;aspect-ratio:1/1;background:var(--ink) radial-gradient(circle at 50% 50%,#3b3c3b 0 1px,transparent 1.4px) 0 0/5px 5px;color:var(--paper);width:100%}
+.one .cv{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink);width:100%}
 .one .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .one .cv.has{aspect-ratio:auto;background:none}
 .one .cv.has img{position:static;height:auto}
 .one .cv.has b{display:none}
-.one .cv b{position:absolute;left:10px;top:9px;font:500 13px/1 var(--value);letter-spacing:.06em}
+.one .cv b{position:absolute;left:10px;top:9px;font:400 11px/1 var(--value);letter-spacing:.12em;opacity:.5}
 .one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
 .one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
 .one .specs{max-width:420px}
