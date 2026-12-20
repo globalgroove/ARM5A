@@ -72,7 +72,7 @@ const PAGE = {
     zones: [["Portugal", 3], ["Europe", 6], ["Rest of the world", 12]],   // [ "name", postage for the whole order ]. EXAMPLE RATES: set yours
     maxQty: 9,                   // most copies of one entry in the bag
     intro: "The order is written as an email from your own mail app. Nothing is stored on this site. You get the final total and the bank transfer details by reply.",
-    done: "Your mail app should have opened with the order. If not, copy the order and send it to the address above. You will receive the total and the payment details by reply."
+    done: "Your mail app should open with the order written in it. If nothing opens, use a web mail below or Copy order and send it yourself. You will receive the total and the payment details by reply."
   },
   emptyText: "In preparation"    // shown while the catalogue is empty
 };
@@ -189,6 +189,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 .bacts .fbtn:disabled{opacity:.4;cursor:default}
 .bag-msg{font:400 12px/1.5 var(--value);max-width:620px;margin:0 0 6px}
 .bag-msg.err{color:#a33}
+.bag-msg a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .bag-note{font:400 11px/1.55 var(--value);opacity:.65;max-width:620px;margin:0}
 /* one entry */
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
@@ -534,8 +535,15 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function msg(t, err){ $('bg-msg').textContent = t; $('bg-msg').className = 'bag-msg' + (err ? ' err' : ''); }
     $('bg-send').addEventListener('click', function(){
       if (!valid()) { msg('Please fill in name, a valid email, the delivery address and the country.', true); return; }
-      var body = orderText().replace(/\n/g, '\r\n'), href = 'mailto:' + B.orderEmail + '?subject=' + encodeURIComponent(B.subject + ' ' + ref) + '&body=' + encodeURIComponent(body);
-      location.href = href; msg(B.done + (href.length > 1900 ? ' (A long order may not fit in the mail link: use Copy order.)' : ''));
+      var subj = B.subject + ' ' + ref, text = orderText(), to = B.orderEmail;
+      var mailto = 'mailto:' + to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+      var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text);
+      var outlook = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + encodeURIComponent(to) + '&subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(text);
+      var a = document.createElement('a'); a.href = mailto; a.target = '_top'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();   // the mail app of the device
+      // not every browser or device has a mail app: the same order can be opened in a web mail, or copied
+      var m = $('bg-msg'); m.className = 'bag-msg'; m.textContent = B.done + ' ';
+      [['Open in Gmail', gmail], ['Open in Outlook', outlook]].forEach(function(l, i){ var x = el('a', null, l[0] + ' \u2197'); x.href = l[1]; x.target = '_blank'; x.rel = 'noopener'; if (i) m.appendChild(document.createTextNode('  \u00b7  ')); m.appendChild(x); });
+      if (mailto.length > 1900) m.appendChild(document.createTextNode('  (A long order may not fit in a mail-app link: use Copy order.)'));
     });
     $('bg-copy').addEventListener('click', function(){
       if (!valid()) { msg('Please fill in name, a valid email, the delivery address and the country.', true); return; }
