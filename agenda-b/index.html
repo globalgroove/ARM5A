@@ -35,14 +35,13 @@ const PAGE = {
 /* one plain list: year, line-up, date. One small size, no capitals, no tracking, tight lines. The frame is the one of the Agenda page. */
 .ab{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* same as the Agenda page: the frame keeps a fixed width, the list takes the rest */
 .abl{grid-area:list;min-width:0}
-.abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:0;background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
+.abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:1px 8px;margin:0 -8px;width:calc(100% + 16px);background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
 .abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
 .abl .r .t{min-width:0}
 .abl .r .d{text-align:right;white-space:nowrap}
-.abl .r:hover,.abl .r.on,.abl .r:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}   /* bold without moving the line */
-.abl .r:focus-visible .t{text-decoration:underline;text-underline-offset:3px}
-.abl .rule{border:0;border-top:1px solid var(--ink);margin:3px 0}
-.abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px)}
+.abl .r:hover,.abl .r.on,.abl .r:focus-visible{background:var(--ink);color:var(--paper);outline:none}   /* the line turns black, like on the Agenda page */
+.abl .rule{border:0;border-top:1px solid var(--ink);margin:3px -8px 3px 0}
+.abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
 .abl .more{display:none}
 .abp{grid-area:fig;min-width:0;align-self:stretch}
 .rest-logo{display:block;width:100%;max-width:420px;height:auto}
@@ -84,6 +83,8 @@ const PAGE = {
   .abl .more{padding:6px 0 16px 0}
   .abl .more.open{display:block}
 }
+.abp .detail .body{min-height:132px}
+.abp .detail .poster{aspect-ratio:var(--ar,3/4)}
 </style>
 </head>
 <body>
@@ -128,9 +129,8 @@ const PAGE = {
       stage.appendChild(pbox); stage.appendChild(info); d.appendChild(stage);
       if (ev.poster) {
         var im = new Image(); im.alt = ev.alt || '';
-        im.onload = function(){ pbox.style.setProperty('--ar', im.naturalWidth + '/' + im.naturalHeight); d.style.setProperty('--ar-n', im.naturalWidth / im.naturalHeight); fit(d); };
         im.onerror = function(){ im.hidden = true; };
-        im.src = PAGE.root + ev.poster; pbox.appendChild(im);
+        im.src = PAGE.root + ev.poster; pbox.appendChild(im);       // the frame keeps one fixed shape for every poster (so it does not jump while you move down the list); the poster sits inside it whole
       }
       var meta = el('dl', 'specs meta');
       (ev.details || []).forEach(function(r){ meta.appendChild(el('dt', null, r[0])); meta.appendChild(el('dd', null, r[1])); });
@@ -158,7 +158,7 @@ const PAGE = {
     }
 
     // ---- the list ----
-    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0;
+    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0, hov = 0;
     var wide = window.matchMedia('(min-width:901px)');
     var py = '', ruled = false, anyUp = E.some(function(x){ return x.d && x.d >= today; });
     if (!anyUp && PAGE.emptyUpcoming) list.appendChild(el('p', 'none', PAGE.emptyUpcoming));
@@ -171,12 +171,12 @@ const PAGE = {
       b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd', x.md));
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
-      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); show(x); } });
+      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
       b.addEventListener('focus', function(){ if (wide.matches) show(x); });
       b.addEventListener('click', function(){ pick(x); });
     });
     // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
-    function revert(){ clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
+    function revert(){ clearTimeout(hov); clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
     list.addEventListener('mouseleave', revert);
     panel.addEventListener('mouseenter', function(){ clearTimeout(back); });
     panel.addEventListener('mouseleave', revert);
@@ -203,6 +203,9 @@ const PAGE = {
     window.addEventListener('resize', function(){ var d = panel.querySelector('.detail'); if (d) fit(d); });
 
     show(base);
+    // the posters are fetched quietly in the background, one by one, so that they are there when the pointer arrives
+    var warm = E.filter(function(x){ return x.ev.poster; }), keep = [], wi = 0;
+    (function next(){ if (wi >= warm.length) return; var im = new Image(); im.src = PAGE.root + warm[wi++].ev.poster; keep.push(im); setTimeout(next, 120); })();
     var h = location.hash.slice(1);                            // a link such as agenda-b/#axel opens that event
     if (h) { var hit = E.filter(function(x){ return x.key === h; })[0]; if (hit) { pick(hit); hit.btn.scrollIntoView({ block: 'center' }); } }
   } catch (err) { console.error(err); }
