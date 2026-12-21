@@ -33,7 +33,7 @@ const PAGE = {
 <link rel="stylesheet" href="../assets/css/pages.css">
 <style>
 /* one plain list: year, line-up, date. One small size, no capitals, no tracking, tight lines. The frame is the one of the Agenda page. */
-.ab{display:grid;grid-template-columns:minmax(300px,620px) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* same as the Agenda page: the frame keeps a fixed width, the list takes the rest */
+.ab{display:grid;grid-template-columns:minmax(260px,min(620px,calc(100vh - 310px))) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* same as the Agenda page: the frame keeps a fixed width, the list takes the rest */
 .abl{grid-area:list;min-width:0}
 .abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:1px 8px;margin:0 -8px;width:calc(100% + 16px);background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
 .abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
