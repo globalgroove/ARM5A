@@ -2,7 +2,8 @@
    The sections of the menu are written here once, for every inner page. The Agenda (index.html) uses the same list. */
 var SITE = {
   title: "ARM5A",
-  logo: "assets/img/arm5a-mark.png",
+  logo: "assets/img/arm5a-mark.png",       // the small mark (plain bar, phones)
+  logoWide: "assets/img/arm5a-logo.png",   // the full logo (poster bar, wide screens)
   note: "site under construction..",   // small idle text, top right of the header (with a blinking cursor). "" = nothing. Remove at launch
   bar: "poster",                      // header style: "poster" = heavy letters with a hand-drawn line (wide screens); "plain" = the quiet bar
   links: [                       // [ "text", "link" ]  (link relative to the site root)
@@ -19,6 +20,7 @@ function buildSite(root, current, tab){
   if (SITE.bar === 'poster') { nav.classList.add('bar-poster'); document.documentElement.classList.add('bar-poster'); }
   var logo = el('a', 'logo tinted'); logo.href = root || './'; logo.setAttribute('aria-label', SITE.title);
   logo.style.setProperty('--m', 'url("' + new URL(root + SITE.logo, document.baseURI).href + '")');   // absolute, because a url() in a custom property is read relative to the stylesheet
+  logo.style.setProperty('--m2', 'url("' + new URL(root + SITE.logoWide, document.baseURI).href + '")');
   nav.appendChild(logo);
   nav.appendChild(el('span', 'site-btn sr', SITE.title));
   var mb = el('button', 'menu-btn'); mb.type = 'button'; mb.id = 'menu-btn'; mb.setAttribute('aria-label', 'Menu'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'site-menu');
