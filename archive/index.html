@@ -203,6 +203,7 @@ const PAGE = {
     var state = { look: 'text', online: 0, years: [] };
     var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
 
+    function dtxt(d){ return String(d).replace(/\s*\.\s*/g, '-'); }   // shown as 2026-06-15, like the catalogue numbers
     function dateKey(d){ return String(d).replace(/\D/g, ''); }
     function yearOf(r){ return dateKey(r.date).slice(0, 4); }
     var R = RECORDINGS.slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; });
@@ -245,8 +246,8 @@ const PAGE = {
       var tr = el('tr', 'it'); tr.tabIndex = 0;
       tr.appendChild(el('td', 'c hide-m', r.code || '\u2014'));
       var tt = el('td', 't'), tn = el('span', null, r.title); tt.appendChild(tn);
-      tt.appendChild(el('span', 'pl', r.date)); tr.appendChild(tt);
-      tr.appendChild(el('td', 'k hide-m', r.date));
+      tt.appendChild(el('span', 'pl', dtxt(r.date))); tr.appendChild(tt);
+      tr.appendChild(el('td', 'k hide-m', dtxt(r.date)));
       var tl = el('td', 'k y hide-m', r.length || '\u2014'); lenOf.set(r, [tl]); tr.appendChild(tl);
       var ts = el('td', 's');
       if (isOn(r)) { var b = el('button', 'addb', playLabel(r)); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + r.title); b.addEventListener('click', function(ev){ ev.stopPropagation(); toggleRec(r); }); ts.appendChild(b); btns.set(r, [b]); }
@@ -265,7 +266,7 @@ const PAGE = {
       else { var bx = el('span', 'tag buy'), ab = el('button', 'ad', playLabel(r)); ab.type = 'button'; ab.setAttribute('aria-label', 'Play ' + r.title); ab.addEventListener('click', function(){ toggleRec(r); }); bx.appendChild(ab); cw.appendChild(bx); btns.get(r).push(ab); }
       a.appendChild(cw);
       var t1 = el('a', 'tt', r.title); t1.title = r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.style.paddingTop = '11px'; m2.appendChild(t1); a.appendChild(m2);
-      var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', r.date)); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
+      var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', dtxt(r.date))); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
       slotOf.set(r, a);
     });
     function setLength(r, text){ r.length = text; (lenOf.get(r) || []).forEach(function(n, i){ n.textContent = text || (i === 0 ? '\u2014' : ''); }); }
@@ -353,7 +354,7 @@ const PAGE = {
       $('o-cv').hidden = false;
       if (r.poster) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = r.title; img.src = PAGE.root + r.poster; }
       var L = PAGE.labels, dl = $('o-specs'); dl.textContent = '';
-      spec(dl, L.code, r.code); spec(dl, L.date, r.date);
+      spec(dl, L.code, r.code); spec(dl, L.date, dtxt(r.date));
       var lenDd = curLen = spec(dl, L.length, isOn(r) ? (r.length || '\u2026') : '');
       if (isOn(r) && !r.length) probe(r, function(){ if (curOne === r && lenDd) lenDd.textContent = r.length || ''; });
       spec(dl, L.recorded, r.recorded);

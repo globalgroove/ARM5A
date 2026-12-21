@@ -230,7 +230,7 @@
       var play = el('button', 'pl'); play.type = 'button'; play.disabled = !r.src;
       play.appendChild(el('span', 'a', r.code || '\u2014')); play.appendChild(el('span', 'b', r.title)); play.appendChild(el('span', 'c', r.src ? dtxt(r.date) : 'Not online'));
       play.addEventListener('click', function(){ if (S.item && S.item.id === id) toggle(); else playRec(r); });
-      var info = el('a', 'inf', '+ info'); info.href = abs('archive/') + '#' + id;
+      var info = el('a', 'inf', 'info +'); info.href = abs('archive/') + '#' + id;
       info.addEventListener('click', function(e){
         e.preventDefault(); close();
         if (onArchive) location.hash = id; else navigate(info.href, true);

@@ -384,7 +384,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function st0(e){ return e.status === 'available' || e.status === 'preorder' || e.status === 'sold out'; }
     function statusCell(e){
       var td = el('td', 's'), st = e.status;
-      if (canAdd(e)) { var b = el('button', 'addb', '+ ' + (st === 'preorder' ? ST.preorder : ST.available)); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
+      if (canAdd(e)) { var b = el('button', 'addb', (st === 'preorder' ? ST.preorder : ST.available) + ' +'); b.type = 'button'; b.setAttribute('aria-label', 'Add ' + e.title + ' to the bag'); b.addEventListener('click', function(ev){ ev.stopPropagation(); add(e, b); }); td.appendChild(b); }
       else if (st === 'sold out') { td.appendChild(el('span', 'off', ST[st])); }
       else if (st === 'listen') { /* listen link lives on the entry page only */ }
       else td.appendChild(el('span', 'off', ST[st] || st || ''));

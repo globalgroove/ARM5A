@@ -74,7 +74,7 @@ html.dk-lock,html.dk-lock body{overflow:hidden}
 #dk-full .fl-list.shows .fl-row{grid-template-columns:9.5em minmax(0,1fr)}
 #dk-full .fl-ctl .fl-play{text-align:left;min-width:0}
 
-/* + info column and the slide */
+/* info + column and the slide */
 #dk-full .fl-row{grid-template-columns:minmax(0,1fr) auto;gap:18px;padding:0}
 #dk-full .fl-row .pl{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:14px;align-items:baseline;text-align:left;background:none;border:0;margin:0;padding:7px 0;color:inherit;font:inherit;cursor:pointer;min-width:0}
 #dk-full .fl-row .pl:disabled{cursor:default}
