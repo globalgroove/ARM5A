@@ -19,8 +19,8 @@
 */
 var RECORDINGS = [
   /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
-  { code: "ARC-004", date: "2026 . 06 . 15", tile: "Danzas Obsidiana: Parasite Jazz After Party", title: "AXEL LARSEN, HOCHIWAH, KIRA KREMPOVA, JANIK WEU", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "Danzas Obsidiana: Parasite Jazz After Party.", acts: [] },
-  { code: "ARC-003", date: "2025 . 03 . 23", tile: "Raúl Jardín", title: "RAÚL JARDÍN", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-002", date: "2023 . 04 . 08", tile: "Laura Cocks ++", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-004", date: "2026 . 06 . 15", tile: "Danzas Obsidiana: Parasite Jazz After Party", title: "Axel Larsen, Hochiwah, Kira Krempova, Janik Weu", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "Danzas Obsidiana: Parasite Jazz After Party.", acts: [] },
+  { code: "ARC-003", date: "2025 . 03 . 23", tile: "Raúl Jardín", title: "Raúl Jardín", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-002", date: "2023 . 04 . 08", tile: "Laura Cocks ++", title: "António Feiteira, Ian Duclos, Laura Cocks", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
   { code: "ARC-001", date: "2022 . 07 . 10", tile: "SENSOR", title: "SENSOR", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
 ];
