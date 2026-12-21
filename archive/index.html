@@ -7,33 +7,10 @@
 <!-- #####################################################################
      ARCHIVE PAGE  (archive/index.html)  -  concerts recorded live, to hear on the site.
      Same logic as the catalogue (list or covers, filter, search, one page per entry), without the shop, and with the player.
-     You only edit the two blocks right below. Everything after "END OF CONTENT" is code.
-
-     To add a recording: copy one { ... } block in RECORDINGS, paste it at the end, change the values.
-       code     : the archive number, e.g. "ARC-001" (optional)
-       date     : the date of the event, year first: "2025 . 03 . 18". The list sorts itself, newest first
-       title    : who played ("Live"), as in the agenda: "TV DINNER, MAURICIO MOQUILLAZA"
-       src      : the audio file, a full web address, e.g. "https://archive.org/download/arm5a-2025-03-18/tv-dinner.opus"
-                  (or a file in this repository, relative to the site root, e.g. "assets/audio/250318.mp3"). "" = not online yet
-       srcAlt   : the same recording as MP3, for older browsers (optional)
-       poster   : the poster of the event, relative to the site root, e.g. "assets/img/agenda/250318-tv-dinner.webp". "" = empty tile
-       length   : the length, e.g. "1:02:10" (optional; it is read from the file by itself when the recording is opened or played)
-       recorded : who recorded it / how (optional): "Recorded by ARM5A, stereo pair"
-       note     : a short text (optional). Simple HTML works, e.g. <em>italic</em>
-       acts     : the acts with the time they start, so that a click jumps there (optional)
-                  [ { t: "0:00", name: "TV Dinner" }, { t: "31:20", name: "Mauricio Moquillaza" } ]
-     Rules: keep the quotation marks "like this" and the commas at line ends.
-     Files of about an hour: Opus at 64 kbps is about 30 MB. Host them where they are free to stream (archive.org, a storage bucket).
+     The recordings are written in  assets/data/archive.js  (that is where to add one). The block below only has the texts of the page.
      ##################################################################### -->
+<script src="../assets/data/archive.js"></script>
 <script>
-const RECORDINGS = [
-  /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
-  { code: "ARC-004", date: "2026 . 06 . 15", title: "AXEL LARSEN ++", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-003", date: "2025 . 03 . 23", title: "RAÚL JARDIN", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-002", date: "2023 . 04 . 08", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-001", date: "2022 . 07 . 10", title: "SENSOR", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
-];
-
 const PAGE = {
   root: "../",                   // path back to the site root (one folder down)
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
@@ -48,6 +25,7 @@ const PAGE = {
 };
 </script>
 <!-- ===================== END OF CONTENT ===================== -->
+<script src="../assets/js/dock.js"></script>
 
 <title>ARM5A Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -215,16 +193,6 @@ const PAGE = {
   </section>
 </div>
 
-<div class="player" id="player" hidden>
-  <div class="in">
-    <button type="button" id="p-play" aria-pressed="false">Play</button>
-    <div class="now" id="p-now"></div>
-    <div class="time" id="p-time">0:00 / --:--</div>
-    <div class="track" id="p-track" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="p-fill"></div></div>
-  </div>
-</div>
-<audio id="audio" preload="none"></audio>
-
 <script src="../assets/js/pages.js"></script>
 <script>
 (function(){
@@ -234,16 +202,15 @@ const PAGE = {
     buildSite(PAGE.root, 'archive/', PAGE.sideTab);
     var state = { look: 'text', online: 0, years: [] };
     var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
-    var audio = $('audio'), player = $('player'), playing = null;
 
     function dateKey(d){ return String(d).replace(/\D/g, ''); }
     function yearOf(r){ return dateKey(r.date).slice(0, 4); }
     var R = RECORDINGS.slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; });
     function slug(r){ return String(r.code || (r.date + ' ' + r.title)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
     function isOn(r){ return !!r.src; }
-    function sameRec(a, b){ return a && b && a.src === b.src && a.date === b.date && a.title === b.title; }
     function url(u){ return /^(https?:)?\/\//.test(u) ? u : PAGE.root + u; }
-    function isPlaying(r){ return !audio.paused && sameRec(r, playing); }
+    function cur(){ return ARM5A.current(); }
+    function isPlaying(r){ var c = cur(); return !!c && c.id === slug(r) && ARM5A.playing(); }
     var hayOf = new Map();
     R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
 
@@ -273,7 +240,7 @@ const PAGE = {
     function playLabel(r){ return isPlaying(r) ? PAGE.pauseLabel : PAGE.playLabel; }
     var rowOf = new Map(), slotOf = new Map(), nameOf = new Map(), btns = new Map(), lenOf = new Map();
     function go(r){ location.hash = '#' + slug(r); }
-    function toggleRec(r){ if (!isOn(r)) return; if (sameRec(playing, r)) toggle(); else play(r); }
+    function toggleRec(r){ if (!isOn(r)) return; var c = cur(); if (c && c.id === slug(r)) ARM5A.toggle(); else ARM5A.playRec(r); }
     R.forEach(function(r){
       var tr = el('tr', 'it'); tr.tabIndex = 0;
       tr.appendChild(el('td', 'c hide-m', r.code || '\u2014'));
@@ -372,14 +339,14 @@ const PAGE = {
     R.forEach(function(r){ if (r.length) setLength(r, r.length); });
 
     // ---- one recording: #arc-001 ----
-    var curOne = null;
+    var curOne = null, curLen = null;
     function spec(dl, label, value, cls){ if (!value) return; dl.appendChild(el('dt', null, label)); return dl.appendChild(el('dd', cls || null, value)); }
     function paintOne(r){
       var ac = $('o-acts'); ac.textContent = '';
       if (isOn(r)) { var b = el('button', 'addb', playLabel(r)); b.type = 'button'; b.addEventListener('click', function(){ toggleRec(r); }); ac.appendChild(b); }
       else ac.appendChild(el('span', null, PAGE.notOnline));
     }
-    function showOne(r){
+    function showOne(r, keepScroll){
       curOne = r; document.title = r.title + ' \u2014 ' + PAGE.browserTitle;
       $('o-no').textContent = r.code || ''; $('o-title').textContent = r.title; $('o-by').textContent = '';
       var img = $('o-img'); img.hidden = true; img.removeAttribute('src'); $('o-cv').classList.remove('has');
@@ -387,15 +354,16 @@ const PAGE = {
       if (r.poster) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = r.title; img.src = PAGE.root + r.poster; }
       var L = PAGE.labels, dl = $('o-specs'); dl.textContent = '';
       spec(dl, L.code, r.code); spec(dl, L.date, r.date);
-      var lenDd = spec(dl, L.length, isOn(r) ? (r.length || '\u2026') : '');
+      var lenDd = curLen = spec(dl, L.length, isOn(r) ? (r.length || '\u2026') : '');
       if (isOn(r) && !r.length) probe(r, function(){ if (curOne === r && lenDd) lenDd.textContent = r.length || ''; });
       spec(dl, L.recorded, r.recorded);
       paintOne(r);
       var tx = $('o-text'); tx.textContent = ''; if (r.note) { var p = el('p'); p.innerHTML = r.note; tx.appendChild(p); }
       var at = $('o-lineup'), tb = at.tBodies[0]; tb.textContent = '';
-      (r.acts || []).forEach(function(a){ var t = el('tr'); t.appendChild(el('td', 'tm', a.t)); t.appendChild(el('td', '', a.name)); t.dataset.s = parseTime(a.t); t.addEventListener('click', function(){ if (isOn(r)) play(r, parseTime(a.t)); }); tb.appendChild(t); });
+      (r.acts || []).forEach(function(a){ var t = el('tr'); t.appendChild(el('td', 'tm', a.t)); t.appendChild(el('td', '', a.name)); t.dataset.s = parseTime(a.t); t.addEventListener('click', function(){ if (isOn(r)) ARM5A.playRec(r, parseTime(a.t)); }); tb.appendChild(t); });
       at.hidden = !(r.acts && r.acts.length);
-      $('cat').hidden = true; $('one').hidden = false; search.show(false); window.scrollTo(0, 0);
+      $('cat').hidden = true; $('one').hidden = false; search.show(false); if (!keepScroll) window.scrollTo(0, 0);
+      markActs();
     }
     function route(){
       var h = decodeURIComponent(location.hash.replace('#', '')).toLowerCase();
@@ -407,44 +375,20 @@ const PAGE = {
     if (q0) search.set(q0); else update();
     route();
 
-    // ---- player (the bar at the bottom) ----
-    function play(r, at){
-      if (!sameRec(playing, r)) {
-        playing = r; audio.innerHTML = '';
-        audio.src = url(r.src);
-        if (r.srcAlt) { var s = document.createElement('source'); s.src = url(r.srcAlt); audio.appendChild(s); }
-      }
-      player.hidden = false; document.body.classList.add('has-player');
-      $('p-now').textContent = r.title;
-      var start = function(){ if (at != null) audio.currentTime = at; audio.play().catch(function(){}); };
-      if (audio.readyState > 0 || at == null) start(); else { audio.addEventListener('loadedmetadata', function f(){ audio.removeEventListener('loadedmetadata', f); start(); }); audio.preload = 'metadata'; audio.load(); }
-      if (at == null) audio.play().catch(function(){});
-      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: r.title, artist: 'ARM5A', album: 'ARM5A Archive' }); } catch(e){} }
-    }
-    function toggle(){ if (!playing) return; if (audio.paused) audio.play().catch(function(){}); else audio.pause(); }
+    // ---- the player is the dock at the bottom (assets/js/dock.js) ----
     function syncBtns(){
       btns.forEach(function(list, r){ list.forEach(function(b){ b.textContent = playLabel(r); }); });
       R.forEach(function(r){ rowOf.get(r).classList.toggle('playing', isPlaying(r)); });
       if (curOne) paintOne(curOne);
     }
-    $('p-play').addEventListener('click', toggle);
-    function sync(){ var on = !audio.paused; $('p-play').textContent = on ? PAGE.pauseLabel : PAGE.playLabel; $('p-play').setAttribute('aria-pressed', on); syncBtns(); }
-    audio.addEventListener('play', sync); audio.addEventListener('pause', sync);
-    audio.addEventListener('loadedmetadata', function(){ if (playing && !playing.length && isFinite(audio.duration)) setLength(playing, fmtTime(audio.duration)); });
-    audio.addEventListener('timeupdate', function(){
-      var d = audio.duration, p = d ? audio.currentTime / d : 0;
-      $('p-fill').style.width = (p * 100) + '%'; $('p-track').setAttribute('aria-valuenow', Math.round(p * 100));
-      $('p-time').textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(d);
-      if (curOne && sameRec(curOne, playing)) { var rs = $('o-lineup').tBodies[0].rows, on = -1; for (var i = 0; i < rs.length; i++) if (+rs[i].dataset.s <= audio.currentTime) on = i; for (var j = 0; j < rs.length; j++) rs[j].classList.toggle('on', j === on); }
-    });
-    audio.addEventListener('error', function(){ if (audio.getAttribute('src') || audio.currentSrc) $('p-now').textContent = 'File not found'; });
-    function seekAt(x){ var rc = $('p-track').getBoundingClientRect(); if (audio.duration) audio.currentTime = Math.max(0, Math.min(1, (x - rc.left) / rc.width)) * audio.duration; }
-    var drag = false, tk = $('p-track');
-    tk.addEventListener('pointerdown', function(e){ drag = true; tk.setPointerCapture(e.pointerId); seekAt(e.clientX); });
-    tk.addEventListener('pointermove', function(e){ if (drag) seekAt(e.clientX); });
-    tk.addEventListener('pointerup', function(){ drag = false; });
-    tk.addEventListener('keydown', function(e){ if (!audio.duration) return; if (e.key === 'ArrowRight') audio.currentTime += 10; if (e.key === 'ArrowLeft') audio.currentTime -= 10; });
-    document.addEventListener('keydown', function(e){ if (e.code === 'Space' && playing && !/^(BUTTON|INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); toggle(); } });
+    function markActs(){
+      if (!curOne) return; var c = cur(); var rs = $('o-lineup').tBodies[0].rows, on = -1, t = ARM5A.time();
+      if (c && c.id === slug(curOne)) for (var i = 0; i < rs.length; i++) if (+rs[i].dataset.s <= t) on = i;
+      for (var j = 0; j < rs.length; j++) rs[j].classList.toggle('on', j === on);
+    }
+    ARM5A.on('state', function(){ syncBtns(); markActs(); });
+    ARM5A.on('time', markActs);
+    ARM5A.on('meta', function(m){ R.forEach(function(r){ if (slug(r) === m.id && !r.length) setLength(r, fmtTime(m.duration)); if (curOne === r && slug(r) === m.id && curLen) curLen.textContent = r.length || ''; }); });
   } catch (err) { var m = document.createElement('p'); m.textContent = 'This page could not start: ' + err.message; document.body.appendChild(m); throw err; }
 })();
 </script>
