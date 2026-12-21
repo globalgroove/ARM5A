@@ -44,7 +44,8 @@ const PAGE = {
 .abl .r .t{min-width:0}
 .abl .r .d{text-align:right;white-space:nowrap;text-transform:uppercase}
 .abl .r .d.past{color:color-mix(in srgb,var(--ink) 66%,var(--paper))}   /* past dates: very slightly dimmer */
-.abl .r .d.up{font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}                                         /* upcoming dates: bold */
+.abl .r .d .mo{opacity:.72}   /* the month a little lighter than the day, to help reading */
+.abl .r .d.up{font-weight:700}                                         /* upcoming dates: bold */
 .abl .r:hover .d,.abl .r.on .d,.abl .r:focus-visible .d{color:inherit}
 .abl .r:hover,.abl .r.on,.abl .r:focus-visible{background:var(--ink);color:var(--paper);outline:none}   /* the line turns black, like on the Agenda page */
 .abl .rule{border:0;border-top:1px solid var(--ink);margin:3px -8px 3px 0}
@@ -125,7 +126,7 @@ const PAGE = {
       var y = digits.slice(0, 4);
       if (y.length < 4) y = lastY; else lastY = y;
       var ev = Object.assign({ title: r[0], date: r[1] }, r[2] ? (TEXTS[r[2]] || {}) : {});
-      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? MONTHS[+digits.slice(4, 6) - 1] + String(+digits.slice(6, 8)) : String(r[1] || ''), ev: ev };
+      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? MONTHS[+digits.slice(4, 6) - 1] + String(+digits.slice(6, 8)) : String(r[1] || ''), mo: digits.length >= 8 ? MONTHS[+digits.slice(4, 6) - 1] : '', dd: digits.length >= 8 ? String(+digits.slice(6, 8)) : '', ev: ev };
     });
     E.sort(function(a, b){ return a.d === b.d ? a.n - b.n : (a.d < b.d ? 1 : -1); });
     var t0 = new Date(), today = '' + t0.getFullYear() + String(t0.getMonth() + 1).padStart(2, '0') + String(t0.getDate()).padStart(2, '0');
@@ -179,7 +180,7 @@ const PAGE = {
       if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { ruleEl = el('hr', 'rule'); list.appendChild(ruleEl); ruled = true; }
       var b = el('button', 'r'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
       b.appendChild(el('span', 'y', x.y && x.y !== py ? x.y : '')); py = x.y || py;
-      b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd ' + (x.d && x.d >= today ? 'up' : 'past'), x.md));
+      b.appendChild(el('span', 't', x.ev.title)); var dsp = el('span', 'd ' + (x.d && x.d >= today ? 'up' : 'past'), x.mo ? '' : x.md); if (x.mo) { dsp.appendChild(el('span', 'mo', x.mo)); dsp.appendChild(document.createTextNode(x.dd)); } b.appendChild(dsp);
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
       b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
