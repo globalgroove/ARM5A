@@ -30,14 +30,12 @@
      order into an email to you, opened in their own mail app (or copied). Nothing is sent to, or stored on, this site.
      You reply with the final total and the bank transfer details. Set your address, postage and texts in PAGE.bag below.
 
-     The numbered entries below are FICTIONAL, a proof of concept to see the catalogue full.
-     Delete them (and keep the first two real ones) when the real catalogue starts.
+     The entries live in assets/data/catalog.js (the site search reads the same file).
      ##################################################################### -->
+<script src="../assets/data/catalog.js"></script>
+<script src="../assets/data/agenda.js"></script>
+<script src="../assets/data/archive.js"></script>
 <script>
-const CATALOG = [
-  { code: "ARM-001", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "assets/img/catalog/arm-001.jpg", featured: false, text: "Comic book." },
-  { code: "ARM-002", artist: "seezek", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "assets/img/catalog/arm-002.jpg", featured: false, text: "Zine, colour." },
-];
 
 const PAGE = {
   root: "../",                   // path back to the site root (one folder down)

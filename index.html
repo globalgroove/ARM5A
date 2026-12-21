@@ -11,6 +11,8 @@
      Only the small block below is edited here.
      ##################################################################### -->
 <script src="assets/data/agenda.js"></script>
+<script src="assets/data/archive.js"></script>
+<script src="assets/data/catalog.js"></script>
 <script>
 const PAGE = {
   root: "",                      // path back to the site root: "" here, "../" one folder down
@@ -195,6 +197,7 @@ const PAGE = {
       if (ruleEl) { var vu = btns.some(function(x){ return !x.btn.hidden && x.d >= today; }), vp = btns.some(function(x){ return !x.btn.hidden && x.d && x.d < today; }); ruleEl.hidden = !(vu && vp); }
       none.hidden = n > 0; search.count(n);
     });
+    var q0 = new URLSearchParams(location.search).get('q'); if (q0) search.set(q0);      // a link from another page's search
     // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
     function revert(){ clearTimeout(hov); clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
     list.addEventListener('mouseleave', revert);
