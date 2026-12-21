@@ -4,6 +4,7 @@ var SITE = {
   title: "ARM5A",
   logo: "assets/img/arm5a-mark.png",
   note: "site under construction..",   // small idle text, top right of the header (with a blinking cursor). "" = nothing. Remove at launch
+  bar: "poster",                      // header style: "poster" = heavy letters with a hand-drawn line (wide screens); "plain" = the quiet bar
   links: [                       // [ "text", "link" ]  (link relative to the site root)
     ["Agenda",  "./"],
     ["Catalog", "catalog/"],
@@ -15,6 +16,7 @@ function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.cla
 function buildSite(root, current, tab){
   SITE.root = root; SITE.here = /catalog/.test(current) ? 'catalog' : /archive/.test(current) ? 'archive' : 'agenda';
   var nav = $('site');
+  if (SITE.bar === 'poster') { nav.classList.add('bar-poster'); document.documentElement.classList.add('bar-poster'); }
   var logo = el('a', 'logo tinted'); logo.href = root || './'; logo.setAttribute('aria-label', SITE.title);
   logo.style.setProperty('--m', 'url("' + new URL(root + SITE.logo, document.baseURI).href + '")');   // absolute, because a url() in a custom property is read relative to the stylesheet
   nav.appendChild(logo);
