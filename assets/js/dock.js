@@ -23,6 +23,7 @@
   function abs(u){ return /^(https?:)?\/\//.test(u) ? u : new URL(u, ROOT).href; }
   function fmt(s){ if (!isFinite(s) || s == null) return '--:--'; s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
   function clock(ms){ return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  function dtxt(d){ return String(d).replace(/\s*\.\s*/g, '-'); }      // "2026 . 06 . 15" shown as "2026-06-15", like the catalogue numbers
   function dateKey(d){ return String(d).replace(/\D/g, ''); }
   function recId(r){ return String(r.code || (r.date + ' ' + r.title)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function loadScript(src){ return new Promise(function(ok, bad){ var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
@@ -37,7 +38,7 @@
 
   /* ---------- archive ---------- */
   function archive(){ return (window.RECORDINGS || []).slice().sort(function(a, b){ return dateKey(b.date) < dateKey(a.date) ? -1 : 1; }); }
-  function recItem(r){ return { id: recId(r), kind: 'archive', title: r.title, sub: r.date, code: r.code || '', src: abs(r.src), srcAlt: r.srcAlt ? abs(r.srcAlt) : '' }; }
+  function recItem(r){ return { id: recId(r), kind: 'archive', title: r.title, sub: dtxt(r.date), code: r.code || '', src: abs(r.src), srcAlt: r.srcAlt ? abs(r.srcAlt) : '' }; }
   function online(){ return archive().filter(function(r){ return !!r.src; }); }
   function archiveStep(d){
     var list = online(), at = -1; list.forEach(function(r, i){ if (S.item && S.item.id === recId(r)) at = i; });
@@ -215,7 +216,7 @@
       box.className = 'fl-list shows'; box.appendChild(el('p', 'fl-h', 'Shows'));
       W.slice(0, 12).forEach(function(x){
         var d = new Date(x.a), on = Date.now() >= x.a, row = el('div', 'fl-row' + (on ? ' on' : ''));
-        row.appendChild(el('span', 'a', on ? 'Now' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }).replace(/\//g, ' . ') + ' \u00b7 ' + clock(x.a)));
+        row.appendChild(el('span', 'a', on ? 'Now' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }).replace(/[\/.]/g, '-') + ' \u00b7 ' + clock(x.a)));
         row.appendChild(el('span', 'b', x.title + (x.by ? ' \u2014 ' + x.by : ''))); row.appendChild(el('span', 'c', ''));
         box.appendChild(row);
       });
@@ -227,7 +228,7 @@
     L.forEach(function(r){
       var id = recId(r), row = el('div', 'fl-row' + (S.item && S.item.id === id ? ' on' : '') + (r.src ? '' : ' off'));
       var play = el('button', 'pl'); play.type = 'button'; play.disabled = !r.src;
-      play.appendChild(el('span', 'a', r.code || '\u2014')); play.appendChild(el('span', 'b', r.title)); play.appendChild(el('span', 'c', r.src ? r.date : 'Not online'));
+      play.appendChild(el('span', 'a', r.code || '\u2014')); play.appendChild(el('span', 'b', r.title)); play.appendChild(el('span', 'c', r.src ? dtxt(r.date) : 'Not online'));
       play.addEventListener('click', function(){ if (S.item && S.item.id === id) toggle(); else playRec(r); });
       var info = el('a', 'inf', '+ info'); info.href = abs('archive/') + '#' + id;
       info.addEventListener('click', function(e){
