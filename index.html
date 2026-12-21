@@ -23,7 +23,7 @@ const PAGE = {
   rest: { src: "assets/img/arm5a-logo.png", alt: "ARM5A" },   // shown when no event has a poster to show first. "" = nothing
   infoAlways: true,              // true = the Info button is always under the poster; false = only when the event has text, details or a link
   openNext: true,                // true = the next upcoming event with a poster is shown before anything is hovered
-  upcomingMark: "*",             // a quiet mark that appears before the date when you hover an upcoming event (try "→" or "+"). "" = none
+  upcomingMark: "→",             // a quiet mark before the date when you hover an upcoming event: "→" (a small drawn arrow), or any short text such as "*" or "+". "" = none
   upcomingRule: true,            // a thin line between the events to come and the past ones
   emptyUpcoming: ""              // text on the line above the rule when nothing is announced ("" = none)
 };
@@ -46,7 +46,8 @@ const PAGE = {
 .abl .r .d{text-align:right;white-space:nowrap;text-transform:uppercase}
 .abl .r .d.past{color:color-mix(in srgb,var(--ink) 66%,var(--paper))}   /* past dates: very slightly dimmer */
 .abl .r .d{position:relative}
-.abl .r .d .mk{position:absolute;right:100%;margin-right:.35em;opacity:0;transition:opacity .15s}
+.abl .r .d .mk{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:.5em;display:flex;opacity:0}
+.abl .r .d .mk svg{display:block;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:square}
 .abl .r:hover .d .mk,.abl .r.on .d .mk,.abl .r:focus-visible .d .mk{opacity:1}   /* the mark shows only on hover / the open row, and only on upcoming dates */
 .abl .r .d .mo{transition:opacity .15s}
 .abl .r:hover .d .mo,.abl .r.on .d .mo,.abl .r:focus-visible .d .mo{opacity:.7}   /* only on hover / the open row: the month a little lighter than the day */
@@ -185,7 +186,7 @@ const PAGE = {
       if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { ruleEl = el('hr', 'rule'); list.appendChild(ruleEl); ruled = true; }
       var b = el('button', 'r'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
       b.appendChild(el('span', 'y', x.y && x.y !== py ? x.y : '')); py = x.y || py;
-      b.appendChild(el('span', 't', x.ev.title)); var upc = x.d && x.d >= today, dsp = el('span', 'd ' + (upc ? 'up' : 'past'), x.mo ? '' : x.md); if (upc && PAGE.upcomingMark) dsp.appendChild(el('span', 'mk', PAGE.upcomingMark)); if (x.mo) { dsp.appendChild(el('span', 'mo', x.mo)); dsp.appendChild(document.createTextNode(x.dd)); } b.appendChild(dsp);
+      b.appendChild(el('span', 't', x.ev.title)); var upc = x.d && x.d >= today, dsp = el('span', 'd ' + (upc ? 'up' : 'past'), x.mo ? '' : x.md); if (upc && PAGE.upcomingMark) { var mk = el('span', 'mk'); if (PAGE.upcomingMark === '\u2192') mk.innerHTML = '<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M0 4 H11 M7.6 .8 L11 4 L7.6 7.2"/></svg>'; else mk.textContent = PAGE.upcomingMark; dsp.appendChild(mk); } if (x.mo) { dsp.appendChild(el('span', 'mo', x.mo)); dsp.appendChild(document.createTextNode(x.dd)); } b.appendChild(dsp);
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
       b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
