@@ -39,7 +39,7 @@ const PAGE = {
 /* one plain list: year, line-up, date. One small size, no capitals, no tracking, tight lines. The frame is the one of the Agenda page. */
 .ab{display:grid;grid-template-columns:minmax(260px,min(620px,calc(100vh - 254px - var(--bar-h)))) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* the frame keeps a fixed width, the list takes the rest */
 .abl{grid-area:list;min-width:0}
-.abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:1px 8px;margin:0 -8px;width:calc(100% + 16px);background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
+.abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:1px 8px;margin:0 -8px;width:calc(100% + 16px);background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--sans);letter-spacing:0;cursor:pointer}
 .abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
 .abl .r .t{min-width:0}
 .abl .r .d{text-align:right;white-space:nowrap}
@@ -48,7 +48,7 @@ const PAGE = {
 .abl .r:hover .d,.abl .r.on .d,.abl .r:focus-visible .d{color:inherit}
 .abl .r:hover,.abl .r.on,.abl .r:focus-visible{background:var(--ink);color:var(--paper);outline:none}   /* the line turns black, like on the Agenda page */
 .abl .rule{border:0;border-top:1px solid var(--ink);margin:3px -8px 3px 0}
-.abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
+.abl .none{margin:0 0 3px;font:400 14px/1.32 var(--sans);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
 .abl .more{display:none}
 .abp{grid-area:fig;min-width:0;align-self:stretch}
 .detail .poster img.nologo{inset:auto;left:50%;top:50%;width:16%;height:auto;transform:translate(-50%,-50%)}

@@ -3,7 +3,7 @@
   --paper:#FFFFFF; --ink:#141413; --hover:#74716c; --rule:#8d8b84; --tab-text:#FFFFFF;
   --label:"IBM Plex Sans Condensed","Zen Kaku Gothic New","Arial Narrow",Arial,sans-serif;
   --jp:"Zen Kaku Gothic New","IBM Plex Sans Condensed",Arial,sans-serif;
-  --value:"IBM Plex Mono","Zen Kaku Gothic New",ui-monospace,Menlo,Consolas,monospace;
+  --value:"IBM Plex Mono","Zen Kaku Gothic New",ui-monospace,Menlo,Consolas,monospace;--sans:"Helvetica Neue",Helvetica,"Arimo",Arial,sans-serif;
   --player-h:58px;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -37,7 +37,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 body:has(.ag-tools):not(:has(.bag-btn)) .site-note{margin-right:44px}   /* leave room for the search icon */
 @media (prefers-reduced-motion:reduce){.site-note .cur{animation:none}}
 .site-menu{display:flex;gap:36px;margin:0;padding:0;list-style:none}
-.site-menu a{display:block;padding:3px 0;font:400 15px/1.3 "Helvetica Neue",Helvetica,"Arimo",Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--bar-fg);opacity:.5;transition:opacity .2s}
+.site-menu a{display:block;padding:3px 0;font:400 14px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--bar-fg);opacity:.5;transition:opacity .2s}
 .site-menu a:hover,.site-menu a:focus-visible{opacity:1;outline:none}
 .site-menu a[aria-current]{opacity:1}
 .tabs-side{position:fixed;right:0;top:46%;z-index:5}
