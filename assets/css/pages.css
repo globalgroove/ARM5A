@@ -37,23 +37,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 body:has(.ag-tools):not(:has(.bag-btn)) .site-note{margin-right:44px}   /* leave room for the search icon */
 @media (prefers-reduced-motion:reduce){.site-note .cur{animation:none}}
 .site-menu{display:flex;gap:28px;margin:0;padding:0;list-style:none}
-.site-menu a{display:block;padding:3px 0;font:400 11px/1.3 var(--jp);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--bar-fg);opacity:.62;transition:opacity .2s}
+.site-menu a{display:block;padding:3px 0;font:400 17px/1.3 "Helvetica Neue",Helvetica,"Arimo",Arial,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--bar-fg);opacity:.5;transition:opacity .2s}
 .site-menu a:hover,.site-menu a:focus-visible{opacity:1;outline:none}
 .site-menu a[aria-current]{opacity:1}
-/* HEADER, POSTER STYLE (SITE.bar = "poster" in pages.js; "plain" = the quiet bar above). Heavy letters, a hand-drawn line, a handwritten note. Wide screens only. */
-@media (min-width:761px){
-  html.bar-poster{--bar-h:60px}
-  .site.bar-poster{height:var(--bar-h);box-sizing:border-box;padding-top:11px;padding-bottom:0;align-items:flex-start;gap:44px;border-bottom:0}
-  .site.bar-poster .logo{margin-top:2px}
-  .site.bar-poster .site-menu{gap:56px;margin-top:0}
-  .site.bar-poster .site-menu a{font:400 31px/36px "Anton","Impact",var(--label);letter-spacing:.015em;padding:0;opacity:.5}
-  .site.bar-poster .site-menu a:hover,.site.bar-poster .site-menu a:focus-visible,.site.bar-poster .site-menu a[aria-current]{opacity:1}
-  .site.bar-poster .site-note{align-self:flex-start;margin-top:13px}   /* the tech text keeps its own small mono look, level with the search icon */
-  .site.bar-poster ~ .ag-tools,.ag-tools.poster{top:calc(env(safe-area-inset-top,0px) + 14px)}
-  html.bar-poster .ag-hits{margin-top:calc(var(--bar-h) - 44px)}
-  html.bar-poster .bag-btn{align-self:flex-start;margin:7px 44px 0 28px}
-  body:has(.ag-tools.open) .site.bar-poster .site-note{visibility:hidden}
-}
 .tabs-side{position:fixed;right:0;top:46%;z-index:5}
 .tab-side{background:var(--ink);color:var(--tab-text);writing-mode:vertical-rl;font:500 17px/1 var(--jp);padding:13px 7px;letter-spacing:.12em}
 
