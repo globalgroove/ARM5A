@@ -1,11 +1,10 @@
 /* SHARED SCRIPT of the inner pages (Catalog, Archive): the header bar, its menu and the side tab. No need to edit.
-   The sections of the menu are written here once, for every inner page. The agenda (index.html) keeps its own list in PAGE.site.links. */
+   The sections of the menu are written here once, for every inner page. The Agenda (index.html) uses the same list. */
 var SITE = {
   title: "ARM5A",
   logo: "assets/img/arm5a-mark.png",
   links: [                       // [ "text", "link" ]  (link relative to the site root)
     ["Agenda",  "./"],
-    ["Agenda B", "agenda-b/"],
     ["Catalog", "catalog/"],
     ["Archive", "archive/"],
     ["Info",    "info/"]

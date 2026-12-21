@@ -1,5 +1,5 @@
 /* AGENDA DATA: the events of the agenda. This is the only place to edit to add or change an event.
-   Both the Agenda page (index.html) and "Agenda B" (agenda-b/) read it. Two blocks, in this order:
+   The Agenda page (index.html) reads it. Two blocks, in this order:
      1. AGENDA        the lines of the agenda
      2. EVENT TEXTS   the text of each event
    Rules: keep the quotation marks "like this" and the commas at line ends. */
