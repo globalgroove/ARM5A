@@ -19,6 +19,7 @@ const PAGE = {
   theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
   browserTitle: "ARM5A",
   sideTab: "AGENDA",           // text on the vertical tab. "" = no tab
+  months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],   // month names in the date column (Jan 23)
   rest: { src: "assets/img/arm5a-logo.png", alt: "ARM5A" },   // shown when no event has a poster to show first. "" = nothing
   infoAlways: true,              // true = the Info button is always under the poster; false = only when the event has text, details or a link
   openNext: true,                // true = the next upcoming event with a poster is shown before anything is hovered
@@ -116,7 +117,7 @@ const PAGE = {
     // ---- the events: all events in one list, newest first ----
     var rows = [];
     AGENDA.forEach(function(b){ (Array.isArray(b) ? b : b.rows || []).forEach(function(r){ rows.push(r); }); });
-    var MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];   // the date column: Jan 23
+    var MONTHS = PAGE.months;
     var lastY = '';
     var E = rows.map(function(r, n){
       var digits = String(r[1] || '').replace(/\D/g, '');
