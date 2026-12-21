@@ -55,6 +55,7 @@ const PAGE = {
 /* the frame of the Agenda page (same rules) */
 .detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,max(260px,calc(100vh - 310px)))}   /* one fixed square canvas, same for every poster */   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
 .detail[hidden]{display:none}
+.abl .r[hidden],.abl .more[hidden],.abl hr[hidden]{display:none}
 .detail .close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);text-align:center;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center}   /* a small boxed x, tight around the letter */
 .detail .close:hover,.detail .close:focus-visible{background:var(--ink);color:var(--paper);outline:1px solid var(--paper)}
 .detail .stage{position:relative}
@@ -166,12 +167,12 @@ const PAGE = {
     // ---- the list ----
     var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0, hov = 0;
     var wide = window.matchMedia('(min-width:901px)');
-    var py = '', ruled = false, anyUp = E.some(function(x){ return x.d && x.d >= today; });
+    var py = '', ruled = false, ruleEl = null, anyUp = E.some(function(x){ return x.d && x.d >= today; });
     if (!anyUp && PAGE.emptyUpcoming) list.appendChild(el('p', 'none', PAGE.emptyUpcoming));
     var base = null;                                            // what shows when nothing is hovered or kept
     if (PAGE.openNext) base = E.slice().reverse().filter(function(x){ return x.d >= today && x.ev.poster; })[0] || null;
     E.forEach(function(x, i){
-      if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { list.appendChild(el('hr', 'rule')); ruled = true; }
+      if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { ruleEl = el('hr', 'rule'); list.appendChild(ruleEl); ruled = true; }
       var b = el('button', 'r'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
       b.appendChild(el('span', 'y', x.y && x.y !== py ? x.y : '')); py = x.y || py;
       b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd ' + (x.d && x.d >= today ? 'up' : 'past'), x.md));
@@ -180,6 +181,19 @@ const PAGE = {
       b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
       b.addEventListener('focus', function(){ if (wide.matches) show(x); });
       b.addEventListener('click', function(){ pick(x); });
+    });
+    // ---- search (the magnifier, top right, or the / key): filters the lines by title, line-up, promoter, place, text and date ----
+    var none = el('p', 'none', 'No results'); none.hidden = true; list.appendChild(none);
+    btns.forEach(function(x){ var e = x.ev; x.hay = norm([e.title, e.lineup, e.name, e.promoter, e.credits, e.place, [].concat(e.text || []).join(' '), e.date, x.y, x.md, x.d].join(' ')); });
+    var search = buildSearch('Search the agenda', function(terms){
+      var n = 0, py2 = '';
+      btns.forEach(function(x){
+        var ok = terms.every(function(t){ return x.hay.indexOf(t) !== -1; });
+        x.btn.hidden = x.more.hidden = !ok;
+        if (ok) { n++; var yy = x.btn.querySelector('.y'); yy.textContent = x.y && x.y !== py2 ? x.y : ''; py2 = x.y || py2; } else if (x === pinned) pick(x);
+      });
+      if (ruleEl) { var vu = btns.some(function(x){ return !x.btn.hidden && x.d >= today; }), vp = btns.some(function(x){ return !x.btn.hidden && x.d && x.d < today; }); ruleEl.hidden = !(vu && vp); }
+      none.hidden = n > 0; search.count(n);
     });
     // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
     function revert(){ clearTimeout(hov); clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
