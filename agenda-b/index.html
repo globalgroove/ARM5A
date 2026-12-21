@@ -31,39 +31,58 @@ const PAGE = {
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="../assets/css/pages.css">
 <style>
-/* one plain list: year, line-up, date. One size, no capitals, no tracking. The poster sits beside it. */
+/* one plain list: year, line-up, date. One small size, no capitals, no tracking, tight lines. The frame is the one of the Agenda page. */
 .ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
 .abl{min-width:0}
-.abl .r{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:0 14px;align-items:baseline;width:100%;margin:0;padding:3px 0;background:none;border:0;color:inherit;text-align:left;font:400 18px/1.4 var(--label);letter-spacing:.005em;cursor:pointer}
-.abl .r .y{font-variant-numeric:tabular-nums}
+.abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:0;background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
+.abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
 .abl .r .t{min-width:0}
-.abl .r .d{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.abl .r:hover,.abl .r.on,.abl .r:focus-visible{-webkit-text-stroke:.5px currentColor;outline:none}   /* bold without moving the line */
+.abl .r .d{text-align:right;white-space:nowrap}
+.abl .r:hover,.abl .r.on,.abl .r:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}   /* bold without moving the line */
 .abl .r:focus-visible .t{text-decoration:underline;text-underline-offset:3px}
-.abl .rule{border:0;border-top:1px solid var(--ink);margin:6px 0 6px}
-.abl .none{margin:0 0 6px;font:400 18px/1.4 var(--label);opacity:.6;padding-left:calc(3.6em + 14px)}
+.abl .rule{border:0;border-top:1px solid var(--ink);margin:3px 0}
+.abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px)}
 .abl .more{display:none}
+.abp{position:sticky;top:76px;min-width:0}
+.abp:empty{display:none}
+.rest{display:block;width:min(46%,220px);height:auto;margin:40px 0 0;opacity:.9}
 
-/* the poster beside the list: it stays in view while the list scrolls */
-.abp{position:sticky;top:84px;height:calc(100vh - 84px - var(--dk-h,38px) - 26px);min-width:0;display:flex;flex-direction:column;gap:14px}
-.abp .pf{flex:1;min-height:0;overflow:hidden}
-.abp .pf img{display:block;width:100%;height:100%;object-fit:contain;object-position:center top}
-.abp .pf img.rest{width:46%;height:auto;margin:0 auto;object-position:center;opacity:.9}
-.abp .sp{flex:none;max-height:38%;overflow:auto;padding-bottom:2px}
-
-.sp dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 16px;margin:0;font:400 12px/1.45 var(--value)}
-.sp dt{font:400 12px/1.45 var(--label);opacity:.6}
-.sp dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.sp p{margin:8px 0 0;font:400 13px/1.5 var(--label)}
-.sp a{text-underline-offset:3px}
-
+/* the frame of the Agenda page (same rules) */
+.detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,calc((100vh - var(--res,200px)) * var(--ar-n,.75)))}   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
+.detail[hidden]{display:none}
+.detail .close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);text-align:center;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center}   /* a small boxed x, tight around the letter */
+.detail .close:hover,.detail .close:focus-visible{background:var(--ink);color:var(--paper);outline:1px solid var(--paper)}
+.detail .stage{position:relative}
+.detail .info{position:absolute;inset:0;z-index:1;overflow:auto;background:var(--panel);color:var(--panel-text);padding:34px 10px 10px;scrollbar-width:thin;scrollbar-color:var(--panel-rule) transparent}
+.detail .info[hidden]{display:none}
+.detail.has-info .poster{cursor:pointer}
+.detail .poster{position:relative;aspect-ratio:var(--ar,3/4);width:100%;background:radial-gradient(circle at 50% 50%,var(--panel-rule) 0 1px,transparent 1.4px) 0 0/5px 5px}
+.detail .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--panel)}
+.detail .poster img[hidden]{display:none}
+.detail .body{padding:8px 10px 10px}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0}      /* same spec list as the discography preview */
+.specs dt{font:400 11px/1.5 var(--label);letter-spacing:.06em;opacity:.75}
+.specs dd{margin:0;font:400 11px/1.5 var(--value)}
+.specs dd.q{opacity:.55}                                                       /* the date is the quietest line */
+.info-btn{display:inline-block;margin:8px 0 0;padding:0;background:none;border:0;color:inherit;font:400 10px/1.4 var(--value);letter-spacing:.04em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;opacity:.6;cursor:pointer}
+.info-btn:hover,.info-btn:focus-visible{opacity:1}
+.info-btn[hidden]{display:none}
+.detail a{color:inherit}
+.detail .info-none{margin:0;font:400 11px/1.5 var(--value);opacity:.55}
+.detail .meta{margin:0 0 10px;gap:3px 18px}
+.detail .meta dt{font:400 11px/1.5 var(--label);letter-spacing:.06em;opacity:.75}
+.detail .meta dd{font:400 11px/1.5 var(--value)}
+.detail .meta[hidden]{display:none}
+.detail p{margin:0 0 .7em;font:400 12px/1.5 var(--label)}
+.detail .more{margin:0}
+.abp .detail{position:static}
+.abl .more .detail{position:static;width:100%;max-width:420px}
 @media (max-width:900px){
   .ab{display:block}
   .abp{display:none}
-  .abl .r{font-size:17px;grid-template-columns:3.2em minmax(0,1fr) auto}
-  .abl .more{padding:6px 0 18px 0}
+  .abl .r{font-size:15px;grid-template-columns:3em minmax(0,1fr) auto}
+  .abl .more{padding:6px 0 16px 0}
   .abl .more.open{display:block}
-  .abl .more img{display:block;width:100%;max-height:70vh;object-fit:contain;object-position:left top;margin:0 0 12px}
 }
 </style>
 </head>
@@ -99,32 +118,48 @@ const PAGE = {
     E.sort(function(a, b){ return a.d === b.d ? a.n - b.n : (a.d < b.d ? 1 : -1); });
     var t0 = new Date(), today = '' + t0.getFullYear() + String(t0.getMonth() + 1).padStart(2, '0') + String(t0.getDate()).padStart(2, '0');
 
-    // ---- one event as text: the lines under the poster ----
+    // ---- the frame: the same one as on the Agenda page (poster, then the dark box with the lines) ----
+    var dockH = function(){ var d = $('dock'); return d ? d.offsetHeight : 38; };
     function paragraphs(box, t){ [].concat(t || []).filter(Boolean).forEach(function(p){ var e = el('p'); e.innerHTML = p; box.appendChild(e); }); }
-    function specs(ev){
-      var box = el('div', 'sp'), dl = el('dl'), rowsOf = [
-        ['Event', ev.name],
-        ['Line-up', ev.lineup || ev.title],
-        ['Date', String(ev.date || '').replace(/\s*\.\s*/g, '-') + (ev.place ? '  \u00b7  ' + ev.place : '')],
-        ['Price', ev.price],
-        ['Promoter', ev.promoter],
-        ['Credits', ev.credits]
-      ].concat(ev.details || []);
-      rowsOf.forEach(function(r){ if (!r[1]) return; dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
-      box.appendChild(dl); paragraphs(box, ev.text);
-      if (ev.link) { var a = el('p'), l = el('a', null, ev.linkText || 'More info'); l.href = ev.link; a.appendChild(l); box.appendChild(a); }
-      return box;
+    function frame(x, canClose){
+      var ev = x.ev, d = el('section', 'detail'); d.setAttribute('aria-label', 'Event details');
+      if (canClose) { var c = el('button', 'close', '\u00d7'); c.type = 'button'; c.setAttribute('aria-label', 'Close'); c.addEventListener('click', function(){ pick(x); }); d.appendChild(c); }
+      var stage = el('div', 'stage'), pbox = el('div', 'poster'), info = el('div', 'info'); info.hidden = true;
+      stage.appendChild(pbox); stage.appendChild(info); d.appendChild(stage);
+      if (ev.poster) {
+        var im = new Image(); im.alt = ev.alt || '';
+        im.onload = function(){ pbox.style.setProperty('--ar', im.naturalWidth + '/' + im.naturalHeight); d.style.setProperty('--ar-n', im.naturalWidth / im.naturalHeight); fit(d); };
+        im.onerror = function(){ im.hidden = true; };
+        im.src = PAGE.root + ev.poster; pbox.appendChild(im);
+      }
+      var meta = el('dl', 'specs meta');
+      (ev.details || []).forEach(function(r){ meta.appendChild(el('dt', null, r[0])); meta.appendChild(el('dd', null, r[1])); });
+      meta.hidden = !(ev.details && ev.details.length); info.appendChild(meta);
+      var tx = el('div'); paragraphs(tx, ev.text); info.appendChild(tx);
+      if (ev.link) { var pl = el('p', 'more'), l = el('a', null, ev.linkText || 'More info'); l.href = ev.link; l.target = '_blank'; l.rel = 'noopener'; pl.appendChild(l); info.appendChild(pl); }
+      var has = !!((ev.details && ev.details.length) || [].concat(ev.text || []).filter(Boolean).length || ev.link);
+      var body = el('div', 'body'), dl = el('dl', 'specs');
+      [['Event', ev.name, ''], ['Line-Up', ev.lineup || ev.title, ''], ['Data', String(ev.date || '').replace(/\s*\.\s*/g, '-') + (ev.place ? '  \u00b7  ' + ev.place : ''), 'q'], ['Price', ev.price, ''], ['Promoter', ev.promoter, ''], ['Credits', ev.credits, '']].forEach(function(r){
+        if (!r[1]) return; dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', r[2], r[1]));
+      });
+      body.appendChild(dl);
+      if (has) {                                              // the details sit behind the poster: the Info button (or a click on the poster) flips to them
+        var f = el('button', 'info-btn', 'Info'); f.type = 'button'; f.setAttribute('aria-pressed', 'false');
+        var flip = function(){ info.hidden = !info.hidden; f.textContent = info.hidden ? 'Info' : 'Poster'; f.setAttribute('aria-pressed', !info.hidden); };
+        f.addEventListener('click', flip); pbox.addEventListener('click', flip); pbox.style.cursor = 'pointer';
+        body.appendChild(f);
+      }
+      d.appendChild(body); return d;
     }
-    function poster(ev, cls){
-      if (!ev.poster) return null;
-      var im = new Image(); im.alt = ev.alt || ''; im.src = PAGE.root + ev.poster; if (cls) im.className = cls; im.onerror = function(){ im.remove(); }; return im;
-    }
+    function fit(d){ var b = d.querySelector('.body'); if (!b || !d.isConnected) return; var narrow = !wide.matches; d.style.setProperty('--res', narrow ? '0px' : (76 + b.offsetHeight + dockH() + 18) + 'px'); }
 
     // ---- the list ----
-    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null;
+    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0;
     var wide = window.matchMedia('(min-width:901px)');
     var py = '', ruled = false, anyUp = E.some(function(x){ return x.d && x.d >= today; });
     if (!anyUp && PAGE.emptyUpcoming) list.appendChild(el('p', 'none', PAGE.emptyUpcoming));
+    var base = null;                                            // what shows when nothing is hovered or kept
+    if (PAGE.openNext) base = E.slice().reverse().filter(function(x){ return x.d >= today && x.ev.poster; })[0] || null;
     E.forEach(function(x, i){
       if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { list.appendChild(el('hr', 'rule')); ruled = true; }
       var b = el('button', 'r'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
@@ -132,34 +167,36 @@ const PAGE = {
       b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd', x.md));
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
-      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) show(x); });
+      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); show(x); } });
       b.addEventListener('focus', function(){ if (wide.matches) show(x); });
       b.addEventListener('click', function(){ pick(x); });
     });
-    list.addEventListener('mouseleave', function(){ if (wide.matches) show(pinned || base); });
+    // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
+    function revert(){ clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
+    list.addEventListener('mouseleave', revert);
+    panel.addEventListener('mouseenter', function(){ clearTimeout(back); });
+    panel.addEventListener('mouseleave', revert);
 
-    // ---- the panel beside the list ----
-    var base = null;                                            // what shows when nothing is hovered or kept
-    if (PAGE.openNext) base = E.slice().reverse().filter(function(x){ return x.d >= today && x.ev.poster; })[0] || null;
+    // ---- the frame beside the list ----
     function show(x){
       if (shown === x) return; shown = x; panel.textContent = '';
-      var pf = el('div', 'pf');
-      if (x) { var im = poster(x.ev); if (im) pf.appendChild(im); panel.appendChild(pf); panel.appendChild(specs(x.ev)); }
-      else { if (PAGE.rest && PAGE.rest.src) { var r = new Image(); r.className = 'rest'; r.alt = PAGE.rest.alt || ''; r.src = PAGE.root + PAGE.rest.src; pf.appendChild(r); } panel.appendChild(pf); }
+      if (x) { var d = frame(x, x === pinned); panel.appendChild(d); fit(d); }
+      else if (PAGE.rest && PAGE.rest.src) { var r = new Image(); r.className = 'rest'; r.alt = PAGE.rest.alt || ''; r.src = PAGE.root + PAGE.rest.src; panel.appendChild(r); }
     }
     function mark(){ btns.forEach(function(x){ var on = x === pinned || x === openMore; x.btn.classList.toggle('on', on); x.btn.setAttribute('aria-expanded', on); }); }
     function pick(x){
-      if (wide.matches) {                                      // a click keeps the poster; a second click lets it go
-        pinned = pinned === x ? null : x; show(pinned || x); mark();
+      if (wide.matches) {                                      // a click keeps the event; the x (or a second click) lets it go
+        pinned = pinned === x ? null : x; shown = undefined; show(pinned || x); mark();
         try { history.replaceState(null, '', pinned && pinned.key ? '#' + pinned.key : location.pathname + location.search); } catch (e) {}
       } else {                                                 // phone: the event opens under its line
         var was = openMore; if (was) { was.more.classList.remove('open'); was.more.textContent = ''; }
         openMore = was === x ? null : x;
-        if (openMore) { var m = x.more; m.textContent = ''; var im = poster(x.ev); if (im) m.appendChild(im); m.appendChild(specs(x.ev)); m.classList.add('open'); }
+        if (openMore) { var m = x.more; m.textContent = ''; m.appendChild(frame(x, false)); m.classList.add('open'); }
         mark();
       }
     }
-    wide.addEventListener('change', function(){ pinned = null; openMore && (openMore.more.classList.remove('open'), openMore.more.textContent = ''); openMore = null; mark(); shown = undefined; show(base); });
+    wide.addEventListener('change', function(){ pinned = null; if (openMore) { openMore.more.classList.remove('open'); openMore.more.textContent = ''; } openMore = null; mark(); shown = undefined; show(base); });
+    window.addEventListener('resize', function(){ var d = panel.querySelector('.detail'); if (d) fit(d); });
 
     show(base);
     var h = location.hash.slice(1);                            // a link such as agenda-b/#axel opens that event
