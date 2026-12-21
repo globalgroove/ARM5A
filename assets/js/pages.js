@@ -2,6 +2,7 @@
    The sections of the menu are written here once, for every inner page. The Agenda (index.html) uses the same list. */
 var SITE = {
   title: "ARM5A",
+  wordmark: "ARM5A",                 // the name in plain letters at the left of the bar; "" = use the logo picture below instead
   logo: "assets/img/arm5a-mark.png",
   note: "site under construction..",   // small idle text, top right of the header (with a blinking cursor). "" = nothing. Remove at launch
   bar: "plain",                       // header style: "plain" = the simple white bar
@@ -16,8 +17,12 @@ function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.cla
 function buildSite(root, current, tab){
   SITE.root = root; SITE.here = /catalog/.test(current) ? 'catalog' : /archive/.test(current) ? 'archive' : 'agenda';
   var nav = $('site');
-  var logo = el('a', 'logo tinted'); logo.href = root || './'; logo.setAttribute('aria-label', SITE.title);
-  logo.style.setProperty('--m', 'url("' + new URL(root + SITE.logo, document.baseURI).href + '")');   // absolute, because a url() in a custom property is read relative to the stylesheet
+  var logo;
+  if (SITE.wordmark) { logo = el('a', 'logo word', SITE.wordmark); logo.href = root || './'; }   // the name as plain letters
+  else {
+    logo = el('a', 'logo tinted'); logo.href = root || './'; logo.setAttribute('aria-label', SITE.title);
+    logo.style.setProperty('--m', 'url("' + new URL(root + SITE.logo, document.baseURI).href + '")');   // absolute, because a url() in a custom property is read relative to the stylesheet
+  }
   nav.appendChild(logo);
   nav.appendChild(el('span', 'site-btn sr', SITE.title));
   var mb = el('button', 'menu-btn'); mb.type = 'button'; mb.id = 'menu-btn'; mb.setAttribute('aria-label', 'Menu'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'site-menu');
