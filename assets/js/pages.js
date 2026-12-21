@@ -6,8 +6,7 @@ var SITE = {
   links: [                       // [ "text", "link" ]  (link relative to the site root)
     ["Agenda",  "./"],
     ["Catalog", "catalog/"],
-    ["Archive", "archive/"],
-    ["Info",    "info/"]
+    ["Archive", "archive/"]
   ]
 };
 function $(id){ return document.getElementById(id); }
