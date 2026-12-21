@@ -667,7 +667,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var img = $('o-img'); img.hidden = true; img.alt = ''; img.removeAttribute('src'); $('o-cv').classList.remove('has');
       if (e.cover) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = e.title; img.src = PAGE.root + e.cover; }
       var dl = $('o-specs'); dl.textContent = '';
-      spec(dl, 'No.', e.code); spec(dl, 'Type', typeOf(e) === 'item' ? 'Item' : 'Release'); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
+      spec(dl, 'No.', e.code); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
       spec(dl, 'Price', e.price ? money(e) : ''); spec(dl, 'Status', e.status === 'available' ? 'In stock' : (ST[e.status] || e.status));
       paintOne(e);
       var tx = $('o-text'); tx.textContent = ''; if (e.text) { var p = el('p'); p.innerHTML = e.text; tx.appendChild(p); }

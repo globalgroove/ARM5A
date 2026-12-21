@@ -463,8 +463,8 @@ main{grid-area:past;min-width:0}      /* upcoming and past events stack in the r
 .ag-scroll::-webkit-scrollbar{width:6px;height:6px}
 .ag-scroll::-webkit-scrollbar-thumb{background:var(--rule)}
 .agenda{width:100%;border-collapse:separate;border-spacing:0 2px;margin:0}
-.agenda th{font:400 14px/1.35 var(--label);letter-spacing:.14em;text-align:left;padding:2px 28px 2px 8px;vertical-align:top}
-.agenda td{width:1%;font:400 13px/1.4 var(--value);padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}
+.agenda th{font:400 13.5px/1.35 var(--label);letter-spacing:.08em;text-align:left;padding:2px 28px 2px 8px;vertical-align:top}
+.agenda td{width:1%;font:400 12px/1.4 var(--value);padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}
 .agenda tr:not(.yr){cursor:pointer}
 .agenda tr:not(.yr):not(.ev-inline):hover>*,.agenda tr:has(.ev:focus-visible)>*{background:var(--ink);color:var(--paper)}   /* hover: the line turns black, same on past and upcoming events */
 .agenda:not(.up) tr:not(.yr).on>*{background:var(--ink);color:var(--paper)}   /* the open row: black */
@@ -784,7 +784,7 @@ aside{align-self:stretch}
       if (current) { current.classList.remove('on'); current.querySelector('.ev').setAttribute('aria-expanded', 'false'); }
       current = tr; tr.classList.add('on'); tr.querySelector('.ev').setAttribute('aria-expanded', 'true');
       var sp = $('d-specs'); sp.innerHTML = '';
-      [['Event', ev.name, ''], ['Line-Up', ev.lineup || ev.title, ''], ['Data', (ev.date || '') + (ev.place ? '  \u00b7  ' + ev.place : ''), 'q'], ['Price', ev.price, ''], ['Promoter', ev.promoter, ''], ['Poster', ev.credits, '']].forEach(function(r){
+      [['Event', ev.name, ''], ['Line-Up', ev.lineup || ev.title, ''], ['Data', String(ev.date || '').replace(/\s*\.\s*/g, '-') + (ev.place ? '  \u00b7  ' + ev.place : ''), 'q'], ['Price', ev.price, ''], ['Promoter', ev.promoter, ''], ['Poster', ev.credits, '']].forEach(function(r){
         if (!r[1]) return; sp.appendChild(el('dt', null, r[0])); sp.appendChild(el('dd', r[2], r[1]));
       });
       var pbox = $('d-poster'); pbox.innerHTML = ''; detail.style.removeProperty('--ar-n'); pbox.style.removeProperty('--ar');
@@ -879,6 +879,7 @@ aside{align-self:stretch}
         th.scope = 'row'; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'detail');
         var shown = ev.date || '';
         if (blk.tools && yr) shown = shown.replace(yr, '').replace(/^[\s.\-\/]+|[\s.\-\/]+$/g, '');   // under a year row the year is not repeated: 2026 . 11 . 14 shows as 11 . 14 (the full date stays in the data, the search and the event frame)
+        shown = shown.replace(/\s*\.\s*/g, '-');   // 2026 . 11 . 14 is shown as 2026-11-14, like the catalogue numbers
         th.appendChild(b); if (ev.place) th.appendChild(el('span', 'pl', ev.place)); tr.appendChild(th); tr.appendChild(el('td', null, shown));
         if (!block.tools && !nextUp && ev.poster) nextUp = { tr: tr, ev: ev };
         tr.addEventListener('click', function(){ if (current === tr) closeEvent(); else openEvent(tr, ev); });
