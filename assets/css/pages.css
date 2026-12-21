@@ -1,6 +1,6 @@
 /* SHARED STYLE of the inner pages (Catalog, Archive). Same tokens as the agenda (index.html). No need to edit. */
 :root{
-  --paper:#ECEBE6; --ink:#141413; --hover:#74716c; --rule:#8d8b84; --tab-text:#ECEBE6;
+  --paper:#FFFFFF; --ink:#141413; --hover:#74716c; --rule:#8d8b84; --tab-text:#FFFFFF;
   --label:"IBM Plex Sans Condensed","Zen Kaku Gothic New","Arial Narrow",Arial,sans-serif;
   --jp:"Zen Kaku Gothic New","IBM Plex Sans Condensed",Arial,sans-serif;
   --value:"IBM Plex Mono","Zen Kaku Gothic New",ui-monospace,Menlo,Consolas,monospace;
