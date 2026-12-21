@@ -83,6 +83,7 @@ const PAGE = {
   .abl .more{padding:6px 0 16px 0}
   .abl .more.open{display:block}
 }
+.abp .detail{min-width:min(100%,300px)}   /* on a very short window the frame stops narrowing at 300 px and the page scrolls instead */
 .abp .detail .body{min-height:132px}
 .abp .detail .poster{aspect-ratio:var(--ar,3/4)}
 </style>
@@ -108,13 +109,14 @@ const PAGE = {
     // ---- the events: the same data as the Agenda page, in one list, newest first ----
     var rows = [];
     AGENDA.forEach(function(b){ (Array.isArray(b) ? b : b.rows || []).forEach(function(r){ rows.push(r); }); });
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];   // the date column: 23 Jan
     var lastY = '';
     var E = rows.map(function(r, n){
       var digits = String(r[1] || '').replace(/\D/g, '');
       var y = digits.slice(0, 4);
       if (y.length < 4) y = lastY; else lastY = y;
       var ev = Object.assign({ title: r[0], date: r[1] }, r[2] ? (TEXTS[r[2]] || {}) : {});
-      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? digits.slice(4, 6) + '-' + digits.slice(6, 8) : String(r[1] || ''), ev: ev };
+      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? String(+digits.slice(6, 8)) + ' ' + MONTHS[+digits.slice(4, 6) - 1] : String(r[1] || ''), ev: ev };
     });
     E.sort(function(a, b){ return a.d === b.d ? a.n - b.n : (a.d < b.d ? 1 : -1); });
     var t0 = new Date(), today = '' + t0.getFullYear() + String(t0.getMonth() + 1).padStart(2, '0') + String(t0.getDate()).padStart(2, '0');
