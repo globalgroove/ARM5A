@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- #####################################################################
+     CONTACT PAGE  (contact/index.html)  -  a picture, and the address in large type at the bottom.
+     Everything to edit is in the PAGE block below.
+     ##################################################################### -->
+<script>
+const PAGE = {
+  root: "../",                   // path back to the site root (one folder down)
+  theme: "light",                // "light" = always the light paper; "dark" = always dark; "auto" = follow the visitor's device
+  browserTitle: "ARM5A Contact",
+  sideTab: "CONTACT",            // text on the vertical tab. "" = no tab
+  image: "assets/img/contact.jpg",   // the picture, relative to the site root. Square. "" = no picture
+  alt: "Painted figures in masks and dark clothes against an orange ground",
+  label: "Contact:",             // small line above the address
+  email: "arm5a.info@gmail.com"  // the address, shown large and as a mail link
+};
+</script>
+<!-- ===================== END OF CONTENT ===================== -->
+<script src="../assets/js/dock.js"></script>
+
+<title>ARM5A Contact</title>
+<link rel="preload" href="../assets/fonts/IBMPlexSansCondensed-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<style>
+.ct{display:flex;flex-direction:column;min-height:calc(100vh - 56px - 28px - 48px - var(--player-h,58px))}
+.ct figure{margin:0;width:min(100%,520px,max(220px,calc(100vh - 360px)));aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+.ct figure img{display:block;width:100%;height:100%;object-fit:cover}
+.ct .mail{margin-top:auto;padding-top:36px}
+.ct .lab{margin:0 0 14px;font:400 14px/1.2 var(--label);letter-spacing:.08em;text-transform:uppercase}
+.ct .em{display:inline-block;font:400 clamp(24px,5.3vw,96px)/1.02 var(--label);letter-spacing:.02em;text-transform:uppercase;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.ct .em:hover,.ct .em:focus-visible{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.1em;outline:none}
+@media (max-width:760px){.ct figure{width:100%}.ct .mail{padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+  <nav class="site" id="site"></nav>
+  <div class="tabs-side" id="tabs-side"></div>
+
+  <section class="ct">
+    <figure id="ct-fig" hidden><img id="ct-img" alt=""></figure>
+    <div class="mail">
+      <p class="lab" id="ct-lab"></p>
+      <a class="em" id="ct-em"></a>
+    </div>
+  </section>
+</div>
+
+<script src="../assets/js/pages.js"></script>
+<script>
+(function(){
+  try {
+    applyTheme(PAGE.theme);
+    document.title = PAGE.browserTitle;
+    buildSite(PAGE.root, 'contact/', PAGE.sideTab);
+    if (PAGE.image) { var im = $('ct-img'); im.src = PAGE.root + PAGE.image; im.alt = PAGE.alt || ''; $('ct-fig').hidden = false; }
+    $('ct-lab').textContent = PAGE.label;
+    var a = $('ct-em'); a.textContent = PAGE.email; a.href = 'mailto:' + PAGE.email;
+  } catch (e) { console.error(e); }
+})();
+</script>
+</body>
+</html>
