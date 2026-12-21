@@ -47,6 +47,8 @@ const PAGE = {
 .abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
 .abl .more{display:none}
 .abp{grid-area:fig;min-width:0;align-self:stretch}
+.detail .poster img.nologo{inset:auto;left:50%;top:50%;width:20%;height:auto;transform:translate(-50%,-50%);opacity:.5}
+:root[data-theme="dark"] .detail .poster img.nologo{filter:invert(1)}
 .rest-logo{display:block;width:100%;max-width:620px;height:auto}
 :root[data-theme="dark"] .rest-logo{filter:invert(1)}
 
@@ -136,6 +138,8 @@ const PAGE = {
         var im = new Image(); im.alt = ev.alt || '';
         im.onerror = function(){ im.hidden = true; };
         im.src = PAGE.root + ev.poster; pbox.appendChild(im);       // the frame keeps one fixed shape for every poster (so it does not jump while you move down the list); the poster sits inside it whole
+      } else if (PAGE.rest && PAGE.rest.src) {                     // no poster: the logo, very small and centered, so the canvas is not empty
+        var lg = new Image(); lg.className = 'nologo'; lg.alt = ''; lg.src = PAGE.root + PAGE.rest.src; pbox.appendChild(lg);
       }
       var meta = el('dl', 'specs meta');
       (ev.details || []).forEach(function(r){ meta.appendChild(el('dt', null, r[0])); meta.appendChild(el('dd', null, r[1])); });
