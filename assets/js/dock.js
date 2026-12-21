@@ -165,10 +165,15 @@
   function open(){
     ensureData('archive', 'RECORDINGS').then(ensureData.bind(null, 'radio', 'RADIO')).then(function(){
       if (S.item) S.view = S.item.kind; else if (S.view === 'radio' && !radioOn()) S.view = 'archive';
-      full.hidden = false; document.documentElement.classList.add('dk-lock'); ui.open.setAttribute('aria-expanded', 'true'); paint(); fu.close.focus();
+      full.hidden = false; void full.offsetHeight; full.classList.add('in'); document.documentElement.classList.add('dk-lock'); ui.open.setAttribute('aria-expanded', 'true'); paint(); fu.close.focus();
     });
   }
-  function close(){ full.hidden = true; document.documentElement.classList.remove('dk-lock'); ui.open.setAttribute('aria-expanded', 'false'); ui.open.focus(); }
+  var closing = null;
+  function close(){
+    full.classList.remove('in'); clearTimeout(closing);
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    closing = setTimeout(function(){ if (!full.classList.contains('in')) full.hidden = true; }, still ? 0 : 260);
+    document.documentElement.classList.remove('dk-lock'); ui.open.setAttribute('aria-expanded', 'false'); ui.open.focus(); }
 
   function playing(){ return !audio.paused && !!S.item; }
   function paintTime(){
@@ -218,11 +223,18 @@
     }
     var L = archive(); if (!L.length) return;
     box.appendChild(el('p', 'fl-h', 'Recordings'));
+    var here0 = new URL(location.href), onArchive = /\/archive\/?$|\/archive\/index\.html$/.test(here0.pathname);
     L.forEach(function(r){
-      var id = recId(r), row = el('button', 'fl-row' + (S.item && S.item.id === id ? ' on' : '') + (r.src ? '' : ' off')); row.type = 'button'; row.disabled = !r.src;
-      row.appendChild(el('span', 'a', r.code || '\u2014')); row.appendChild(el('span', 'b', r.title)); row.appendChild(el('span', 'c', r.src ? r.date : 'Not online'));
-      row.addEventListener('click', function(){ if (S.item && S.item.id === id) toggle(); else playRec(r); });
-      box.appendChild(row);
+      var id = recId(r), row = el('div', 'fl-row' + (S.item && S.item.id === id ? ' on' : '') + (r.src ? '' : ' off'));
+      var play = el('button', 'pl'); play.type = 'button'; play.disabled = !r.src;
+      play.appendChild(el('span', 'a', r.code || '\u2014')); play.appendChild(el('span', 'b', r.title)); play.appendChild(el('span', 'c', r.src ? r.date : 'Not online'));
+      play.addEventListener('click', function(){ if (S.item && S.item.id === id) toggle(); else playRec(r); });
+      var info = el('a', 'inf', '+ info'); info.href = abs('archive/') + '#' + id;
+      info.addEventListener('click', function(e){
+        e.preventDefault(); close();
+        if (onArchive) location.hash = id; else navigate(info.href, true);
+      });
+      row.appendChild(play); row.appendChild(info); box.appendChild(row);
     });
   }
   var tick = null;
