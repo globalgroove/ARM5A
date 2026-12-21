@@ -48,11 +48,11 @@ html.dk-lock,html.dk-lock body{overflow:hidden}
 #dk-full .fl-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--rule)}
 #dk-full .fl-fill{position:absolute;left:0;top:5px;height:3px;width:0;background:var(--ink)}
 #dk-full .fl-time{white-space:nowrap;opacity:.7;font-variant-numeric:tabular-nums}
-#dk-full .fl-ctl{display:flex;align-items:center;gap:28px;margin:26px 0 0}
-#dk-full .fl-ctl button{background:none;border:0;padding:4px 0;font:500 11px/1 var(--value,"IBM Plex Mono",monospace);letter-spacing:.16em;text-transform:uppercase;color:inherit;cursor:pointer}
+#dk-full .fl-ctl{display:flex;align-items:center;gap:22px;margin:22px 0 0}
+#dk-full .fl-ctl button{background:none;border:0;padding:4px 0;opacity:.75;font:500 10px/1 var(--value,"IBM Plex Mono",monospace);letter-spacing:.16em;text-transform:uppercase;color:inherit;cursor:pointer}
 #dk-full .fl-ctl button[hidden]{display:none}
-#dk-full .fl-ctl button:hover,#dk-full .fl-ctl button:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}
-#dk-full .fl-ctl .fl-play{font-size:14px;border:1px solid var(--ink);padding:11px 24px;min-width:8.5em}
+#dk-full .fl-ctl button:hover,#dk-full .fl-ctl .fl-play,#dk-full .fl-ctl button:focus-visible{-webkit-text-stroke:.45px currentColor;outline:none}
+#dk-full .fl-ctl .fl-play{text-decoration:underline;text-underline-offset:4px;min-width:4.4em;text-align:center}
 #dk-full .fl-msg{margin:14px 0 0;min-height:1.4em;opacity:.65}
 #dk-full .fl-list{margin:34px 0 0}
 #dk-full .fl-h{margin:0 0 6px;font:400 10px/1.4 var(--value,"IBM Plex Mono",monospace);letter-spacing:.2em;text-transform:uppercase;color:var(--rule)}
@@ -70,3 +70,6 @@ html.dk-lock,html.dk-lock body{overflow:hidden}
   #dk-full .fl-title{font-size:22px}
   #dk-full .fl-row{grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px}
 }
+#dk-full .fl-row .a{white-space:nowrap}
+#dk-full .fl-list.shows .fl-row{grid-template-columns:9.5em minmax(0,1fr)}
+#dk-full .fl-ctl .fl-play{text-align:left;min-width:0}

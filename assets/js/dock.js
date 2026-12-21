@@ -55,7 +55,10 @@
     while (i < T.length - 1 && t >= T[i].duration) { t -= T[i].duration; i++; }
     return { i: i, off: t, total: total, sync: true };
   }
-  function radioItem(i){ var t = R().tracks[i]; return { id: 'radio:' + i, kind: 'radio', title: t.title, sub: t.by || '', code: '', src: abs(t.src), srcAlt: '', dur: t.duration || 0 }; }
+  function shows(){ return (R().shows || []).map(function(x){ var a = Date.parse(x.start); return { a: a, b: a + (x.minutes || 60) * 60000, title: x.title, by: x.by || '' }; }).filter(function(x){ return isFinite(x.a); }).sort(function(x, y){ return x.a - y.a; }); }
+  function showNow(){ var n = Date.now(), r = shows().filter(function(x){ return n >= x.a && n < x.b; }); return r[0] || null; }
+  function radioTitle(){ var w = showNow(); return w ? w.title : 'On air'; }      // the tracks stay secret
+  function radioItem(i){ var t = R().tracks[i]; return { id: 'radio:' + i, kind: 'radio', title: radioTitle(), sub: '', hidden: true, _t: t.title, code: '', src: abs(t.src), srcAlt: '', dur: t.duration || 0 }; }
 
   /* ---------- playing ---------- */
   function load(item, at){
@@ -103,7 +106,7 @@
   function media(item){
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: item.title, artist: item.kind === 'radio' ? (R().name || 'ARM5A Radio') : 'ARM5A Archive', album: item.sub || '' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: item.kind === 'radio' ? radioTitle() : item.title, artist: item.kind === 'radio' ? (R().name || 'ARM5A Radio') : 'ARM5A Archive', album: item.sub || '' });
       navigator.mediaSession.setActionHandler('play', function(){ toggle(); });
       navigator.mediaSession.setActionHandler('pause', function(){ audio.pause(); });
       navigator.mediaSession.setActionHandler('previoustrack', item.kind === 'archive' ? function(){ archiveStep(1); } : null);
@@ -184,7 +187,7 @@
     var it = S.item, on = playing(), rad = it && it.kind === 'radio';
     ui.play.textContent = on ? 'Pause' : 'Play'; ui.play.setAttribute('aria-pressed', on);
     ui.src.textContent = !it ? '' : rad ? (R().name || 'Radio') : 'Archive';
-    ui.title.textContent = !it ? (radioOn() ? 'Radio \u00b7 off' : 'Nothing playing') : (S.err ? 'File not found' : it.title);
+    ui.title.textContent = !it ? (radioOn() ? 'Radio \u00b7 off' : 'Nothing playing') : (S.err ? 'File not found' : (rad ? radioTitle() : it.title));
     ui.radio.setAttribute('aria-pressed', !!(rad && on)); ui.radio.hidden = false;
     dock.classList.toggle('on', on);
     paintTime();
@@ -192,27 +195,25 @@
     [].forEach.call(full.querySelectorAll('[data-v]'), function(b){ b.setAttribute('aria-pressed', b.dataset.v === S.view); });
     var showItem = it && it.kind === S.view, radView = S.view === 'radio';
     fu.kicker.textContent = radView ? (radioOn() ? 'On air \u00b7 ' + (R().name || 'Radio') : 'Radio') : 'Archive';
-    fu.title.textContent = showItem ? (S.err ? 'File not found' : it.title) : (radView ? (radioOn() ? '' : 'Off air') : 'Choose a recording');
-    fu.sub.textContent = showItem ? [it.code, it.sub].filter(Boolean).join(' \u00b7 ') : (radView && !radioOn() ? 'The radio has no playlist yet.' : '');
-    fu.bar.hidden = !showItem; fu.track.style.pointerEvents = radView ? 'none' : '';
+    fu.title.textContent = showItem ? (S.err ? 'File not found' : (radView ? radioTitle() : it.title)) : (radView ? (radioOn() ? '' : 'Off air') : 'Choose a recording');
+    fu.sub.textContent = showItem ? (radView ? (showNow() && showNow().by || '') : [it.code, it.sub].filter(Boolean).join(' \u00b7 ')) : (radView && !radioOn() ? 'The radio has no playlist yet.' : '');
+    fu.bar.hidden = !showItem || radView; fu.track.style.pointerEvents = radView ? 'none' : '';
     fu.prev.hidden = fu.next.hidden = radView;
     fu.play.textContent = showItem && on ? 'Pause' : 'Play'; fu.play.hidden = radView && !radioOn();
     fu.msg.textContent = '';
     paintList(); paintTime();
   }
   function paintList(){
-    var box = fu.list; box.textContent = '';
+    var box = fu.list; box.textContent = ''; box.className = 'fl-list';
     if (S.view === 'radio') {
-      var T = R().tracks; if (!T.length) return;
-      var p = radioPos(Date.now()), now = Date.now(), i = p.i, t = now - p.off * 1000, shown = 0;
-      box.appendChild(el('p', 'fl-h', radioSync() ? 'Schedule' : 'Playlist'));
-      for (var n = 0; n < T.length && shown < 12; n++, i = (i + 1) % T.length, shown++) {
-        var tr = T[i], row = el('div', 'fl-row' + (n === 0 ? ' on' : ''));
-        row.appendChild(el('span', 'a', radioSync() ? (n === 0 ? 'Now' : clock(t)) : String(i + 1)));
-        row.appendChild(el('span', 'b', tr.title + (tr.by ? ' \u2014 ' + tr.by : '')));
-        row.appendChild(el('span', 'c', tr.duration ? fmt(tr.duration) : ''));
-        box.appendChild(row); t += (tr.duration || 0) * 1000;
-      }
+      var W = shows().filter(function(x){ return x.b > Date.now(); }); if (!W.length) return;
+      box.className = 'fl-list shows'; box.appendChild(el('p', 'fl-h', 'Shows'));
+      W.slice(0, 12).forEach(function(x){
+        var d = new Date(x.a), on = Date.now() >= x.a, row = el('div', 'fl-row' + (on ? ' on' : ''));
+        row.appendChild(el('span', 'a', on ? 'Now' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }).replace(/\//g, ' . ') + ' \u00b7 ' + clock(x.a)));
+        row.appendChild(el('span', 'b', x.title + (x.by ? ' \u2014 ' + x.by : ''))); row.appendChild(el('span', 'c', ''));
+        box.appendChild(row);
+      });
       return;
     }
     var L = archive(); if (!L.length) return;
@@ -225,7 +226,7 @@
     });
   }
   var tick = null;
-  function ticker(){ clearInterval(tick); tick = setInterval(function(){ if (!full.hidden && S.view === 'radio') paintList(); }, 15000); }
+  function ticker(){ clearInterval(tick); tick = setInterval(function(){ if (S.item && S.item.kind === 'radio') paint(); }, 30000); }
 
   /* ---------- opening pages without a reload, so the sound goes on ---------- */
   var here = location.pathname + location.search;
