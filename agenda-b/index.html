@@ -33,7 +33,7 @@ const PAGE = {
 <link rel="stylesheet" href="../assets/css/pages.css">
 <style>
 /* one plain list: year, line-up, date. One small size, no capitals, no tracking, tight lines. The frame is the one of the Agenda page. */
-.ab{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* same as the Agenda page: the frame keeps a fixed width, the list takes the rest */
+.ab{display:grid;grid-template-columns:minmax(300px,500px) minmax(0,1fr);grid-template-areas:"fig list";gap:0 40px;align-items:start}   /* same as the Agenda page: the frame keeps a fixed width, the list takes the rest */
 .abl{grid-area:list;min-width:0}
 .abl .r{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;width:100%;margin:0;padding:1px 8px;margin:0 -8px;width:calc(100% + 16px);background:none;border:0;color:inherit;text-align:left;font:400 14px/1.32 var(--label);letter-spacing:0;cursor:pointer}
 .abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
@@ -47,11 +47,11 @@ const PAGE = {
 .abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
 .abl .more{display:none}
 .abp{grid-area:fig;min-width:0;align-self:stretch}
-.rest-logo{display:block;width:100%;max-width:420px;height:auto}
+.rest-logo{display:block;width:100%;max-width:500px;height:auto}
 :root[data-theme="dark"] .rest-logo{filter:invert(1)}
 
 /* the frame of the Agenda page (same rules) */
-.detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,max(260px,calc(100vh - 380px)))}   /* one fixed square canvas, same for every poster */   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
+.detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,max(260px,calc(100vh - 340px)))}   /* one fixed square canvas, same for every poster */   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
 .detail[hidden]{display:none}
 .detail .close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);text-align:center;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center}   /* a small boxed x, tight around the letter */
 .detail .close:hover,.detail .close:focus-visible{background:var(--ink);color:var(--paper);outline:1px solid var(--paper)}
