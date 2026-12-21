@@ -16,7 +16,7 @@ const PAGE = {
   sideTab: "CONTACT",            // text on the vertical tab. "" = no tab
   image: "assets/img/contact.jpg",   // the picture, relative to the site root. Square. "" = no picture
   alt: "Painted figures in masks and dark clothes against an orange ground",
-  label: "Contact:",             // small line above the address
+  label: "",                     // small line above the address. "" = none
   email: "arm5a.info@gmail.com"  // the address, shown large and as a mail link
 };
 </script>
@@ -60,7 +60,7 @@ const PAGE = {
     document.title = PAGE.browserTitle;
     buildSite(PAGE.root, 'contact/', PAGE.sideTab);
     if (PAGE.image) { var im = $('ct-img'); im.src = PAGE.root + PAGE.image; im.alt = PAGE.alt || ''; $('ct-fig').hidden = false; }
-    $('ct-lab').textContent = PAGE.label;
+    if (PAGE.label) $('ct-lab').textContent = PAGE.label; else $('ct-lab').hidden = true;
     var a = $('ct-em'); a.textContent = PAGE.email; a.href = 'mailto:' + PAGE.email;
   } catch (e) { console.error(e); }
 })();
