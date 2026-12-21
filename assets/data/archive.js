@@ -18,7 +18,7 @@
 */
 var RECORDINGS = [
   /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
-  { code: "ARC-004", date: "2026 . 06 . 15", title: "AXEL LARSEN ++", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-004", date: "2026 . 06 . 15", title: "AXEL LARSEN, HOCHIWAH, KIRA KREMPOVA, JANIK WEU", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "Danzas Obsidiana after pArty.", acts: [] },
   { code: "ARC-003", date: "2025 . 03 . 23", title: "RAÚL JARDIN", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
   { code: "ARC-002", date: "2023 . 04 . 08", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
   { code: "ARC-001", date: "2022 . 07 . 10", title: "SENSOR", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
