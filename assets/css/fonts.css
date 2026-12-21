@@ -1,0 +1,12 @@
+/* FONTS: hosted on the site itself (nothing is loaded from Google).
+   IBM Plex Sans Condensed + IBM Plex Mono (IBM, SIL Open Font License) and Zen Kaku Gothic New (Latin letters only, SIL OFL).
+   The licences are in assets/fonts/. Files are relative to this stylesheet. */
+@font-face{font-family:"IBM Plex Sans Condensed";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexSansCondensed-Regular.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans Condensed";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexSansCondensed-Medium.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexSansCondensed-Bold.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexMono-Regular.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexMono-Medium.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/IBMPlexMono-Bold.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/ZenKakuGothicNew-Regular.woff") format("woff")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/ZenKakuGothicNew-Medium.woff") format("woff")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/ZenKakuGothicNew-Bold.woff") format("woff")}
