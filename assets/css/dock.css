@@ -1,7 +1,7 @@
 /* DOCK: the player at the bottom of every page, and its expanded view. Uses the colours and fonts of the page. */
 :root{--dk-h:38px}
 body.dk-on .page{padding-bottom:calc(var(--dk-h) + 36px)}
-html.dk-lock,html.dk-lock body{overflow:hidden}
+html.dk-lock{overflow:hidden}   /* only the root: the sticky header keeps its place while the view is open */
 
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);color:var(--ink);border-top:1px solid color-mix(in srgb,var(--ink) 40%,transparent);font:400 11px/1 var(--value,"IBM Plex Mono",monospace);padding-bottom:env(safe-area-inset-bottom,0px)}
 #dock.on{border-top-color:var(--ink)}

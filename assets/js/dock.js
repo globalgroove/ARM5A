@@ -166,6 +166,7 @@
   function open(){
     ensureData('archive', 'RECORDINGS').then(ensureData.bind(null, 'radio', 'RADIO')).then(function(){
       if (S.item) S.view = S.item.kind; else if (S.view === 'radio' && !radioOn()) S.view = 'archive';
+      var hd = document.querySelector('.site'); full.style.top = (hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) : 0) + 'px';   // the view stops under the header, so the navigation stays
       full.hidden = false; void full.offsetHeight; full.classList.add('in'); document.documentElement.classList.add('dk-lock'); ui.open.setAttribute('aria-expanded', 'true'); paint(); fu.close.focus();
     });
   }
@@ -247,6 +248,7 @@
   function isFont(n){ return /fonts\.(googleapis|gstatic)\.com/.test(n.href || ''); }
   function pageStyles(root){ return [].filter.call(root.querySelectorAll('style, link[rel~="stylesheet"]'), function(n){ return !n.hasAttribute('data-keep') && !isFont(n); }); }
   function navigate(href, push){
+    if (!full.hidden) close();                                   // going to another page from the open view: close it
     var u = new URL(href, location.href), failed = function(){ location.href = u.href; };
     return fetch(u.href, { credentials: 'same-origin' }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(function(html){
       var doc = new DOMParser().parseFromString(html, 'text/html');
