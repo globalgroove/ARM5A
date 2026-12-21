@@ -3,6 +3,7 @@
    To add a recording: copy one { ... } block in RECORDINGS, paste it at the end, change the values.
        code     : the archive number, e.g. "ARC-001" (optional)
        date     : the date of the event, year first: "2025 . 03 . 18". The list sorts itself, newest first
+       tile     : the title under the poster in the covers view (optional; if empty, the title is used), e.g. "Danzas Obsidiana after pArty"
        title    : who played ("Live"), as in the agenda: "TV DINNER, MAURICIO MOQUILLAZA"
        src      : the audio file, a full web address, e.g. "https://archive.org/download/arm5a-2025-03-18/tv-dinner.opus"
                   (or a file in this repository, relative to the site root, e.g. "assets/audio/250318.mp3"). "" = not online yet
@@ -18,8 +19,8 @@
 */
 var RECORDINGS = [
   /* { code: "ARC-001", date: "2025 . 03 . 18", title: "", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }, */
-  { code: "ARC-004", date: "2026 . 06 . 15", title: "AXEL LARSEN, HOCHIWAH, KIRA KREMPOVA, JANIK WEU", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "Danzas Obsidiana after pArty.", acts: [] },
+  { code: "ARC-004", date: "2026 . 06 . 15", tile: "Danzas Obsidiana after pArty", title: "AXEL LARSEN, HOCHIWAH, KIRA KREMPOVA, JANIK WEU", src: "", srcAlt: "", poster: "assets/img/agenda/260615-axel-larsen.webp", length: "", recorded: "", note: "Danzas Obsidiana after pArty.", acts: [] },
   { code: "ARC-003", date: "2025 . 03 . 23", title: "RAÚL JARDIN", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
-  { code: "ARC-002", date: "2023 . 04 . 08", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
+  { code: "ARC-002", date: "2023 . 04 . 08", tile: "Laura Cocks ++", title: "ANTÓNIO FEITEIRA, IAN DUCLOS, LAURA COCKS", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] },
   { code: "ARC-001", date: "2022 . 07 . 10", title: "SENSOR", src: "", srcAlt: "", poster: "", length: "", recorded: "", note: "", acts: [] }
 ];

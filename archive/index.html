@@ -213,7 +213,7 @@ const PAGE = {
     function cur(){ return ARM5A.current(); }
     function isPlaying(r){ var c = cur(); return !!c && c.id === slug(r) && ARM5A.playing(); }
     var hayOf = new Map();
-    R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
+    R.forEach(function(r){ hayOf.set(r, norm([r.code, r.title, r.tile, r.date, r.recorded, String(r.note || '').replace(/<[^>]+>/g, ' '), (r.acts || []).map(function(a){ return a.name; }).join(' ')].join(' '))); });
 
     // ---- the address keeps the choices ----
     function readURL(){
@@ -265,7 +265,7 @@ const PAGE = {
       if (!isOn(r)) cw.appendChild(el('span', 'tag note', PAGE.notOnline));
       else { var bx = el('span', 'tag buy'), ab = el('button', 'ad', playLabel(r)); ab.type = 'button'; ab.setAttribute('aria-label', 'Play ' + r.title); ab.addEventListener('click', function(){ toggleRec(r); }); bx.appendChild(ab); cw.appendChild(bx); btns.get(r).push(ab); }
       a.appendChild(cw);
-      var t1 = el('a', 'tt', r.title); t1.title = r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.style.paddingTop = '11px'; m2.appendChild(t1); a.appendChild(m2);
+      var t1 = el('a', 'tt', r.tile || r.title); t1.title = r.tile || r.title; t1.href = '#' + slug(r); var m2 = el('div', 'ttl'); m2.style.paddingTop = '11px'; m2.appendChild(t1); a.appendChild(m2);
       var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', dtxt(r.date))); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
       slotOf.set(r, a);
     });
