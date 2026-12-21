@@ -28,7 +28,7 @@ function buildSite(root, current, tab){
   var mb = el('button', 'menu-btn'); mb.type = 'button'; mb.id = 'menu-btn'; mb.setAttribute('aria-label', 'Menu'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'site-menu');
   mb.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6 H16 M2 12 H16"/></svg>';
   var ul = el('ul', 'site-menu'); ul.id = 'site-menu';
-  SITE.links.forEach(function(l){ var li = el('li'), a = el('a', '', l[0]); a.href = root + l[1]; if (l[1] === current) a.setAttribute('aria-current', 'page'); li.appendChild(a); ul.appendChild(li); });
+  SITE.links.forEach(function(l){ var li = el('li'), a = el('a', '', l[0]); a.href = root + l[1]; if (l[1] === current) { a.setAttribute('aria-current', 'page'); a.textContent = ''; a.appendChild(el('span', 'u', l[0].charAt(0))); a.appendChild(document.createTextNode(l[0].slice(1))); } li.appendChild(a); ul.appendChild(li); });
   nav.appendChild(mb); nav.appendChild(ul);
   if (SITE.note) { var note = el('span', 'site-note', SITE.note); note.appendChild(el('i', 'cur')); nav.appendChild(note); }   // idle text, top right
   var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
