@@ -7,7 +7,7 @@
 <!-- #####################################################################
      AGENDA B  (agenda-b/index.html)  -  the same events as the Agenda, shown as one plain list with the poster beside it.
      The events are NOT written here: they come from  assets/data/agenda.js  (the same file as the Agenda page).
-     Click a line to open its poster and details on the left (the same frame as the Agenda page); click it again, or the x, to close. On a phone, a click opens the event under its line.
+     Hover a line to preview its poster on the left (the same frame as the Agenda page); click to keep it open, click again, or the x, to close. On a phone, a click opens the event under its line.
      Only the small block below is edited here.
      ##################################################################### -->
 <script src="../assets/data/agenda.js"></script>
@@ -86,7 +86,7 @@ const PAGE = {
   .abl .more{padding:6px 0 16px 0}
   .abl .more.open{display:block}
 }
-.abp .detail{min-width:min(100%,300px)}   /* on a very short window the frame stops narrowing at 300 px and the page scrolls instead */
+.detail .poster{max-height:none;min-height:0}   /* the shared stylesheet has an old height limit on posters; here the frame fits the screen by its own width instead */
 </style>
 </head>
 <body>
@@ -164,7 +164,7 @@ const PAGE = {
     }
 
     // ---- the list ----
-    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null;
+    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0, hov = 0;
     var wide = window.matchMedia('(min-width:901px)');
     var py = '', ruled = false, anyUp = E.some(function(x){ return x.d && x.d >= today; });
     if (!anyUp && PAGE.emptyUpcoming) list.appendChild(el('p', 'none', PAGE.emptyUpcoming));
@@ -177,8 +177,16 @@ const PAGE = {
       b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd ' + (x.d && x.d >= today ? 'up' : 'past'), x.md));
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
+      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
+      b.addEventListener('focus', function(){ if (wide.matches) show(x); });
       b.addEventListener('click', function(){ pick(x); });
     });
+    // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
+    function revert(){ clearTimeout(hov); clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
+    list.addEventListener('mouseleave', revert);
+    panel.addEventListener('mouseenter', function(){ clearTimeout(back); });
+    panel.addEventListener('mouseleave', revert);
+
     // ---- the frame beside the list ----
     function show(x){
       if (shown === x) return; shown = x; panel.textContent = '';
