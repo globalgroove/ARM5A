@@ -25,7 +25,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 /* HEADER COLOURS: --bar is the bar, --bar-fg its text. White bar: --bar:var(--paper) and --bar-fg:var(--ink). Black bar: swap them back. */
 :root{--bar:var(--paper);--bar-fg:var(--ink);--bar-line:var(--ink);--bar-h:56px}
 /* header: a bar across the page, the logo, the sections next to it (a dropdown on the phone) */
-.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;margin:-28px -64px 28px -28px;padding:13px 64px 13px 28px;display:flex;align-items:center;gap:32px;background:var(--bar);color:var(--bar-fg);border-bottom:1px solid var(--bar-line)}
+.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;margin:-28px -64px 28px -28px;padding:13px 64px 13px 28px;display:flex;align-items:center;gap:32px;background:var(--bar);color:var(--bar-fg)}
 .logo{display:block;flex:none;color:var(--bar-fg);width:31px;height:30px;opacity:.9}
 .logo:hover{opacity:.7}
 .logo.tinted{background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
@@ -36,8 +36,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 @keyframes curblink{50%{opacity:0}}
 body:has(.ag-tools):not(:has(.bag-btn)) .site-note{margin-right:44px}   /* leave room for the search icon */
 @media (prefers-reduced-motion:reduce){.site-note .cur{animation:none}}
-.site-menu{display:flex;gap:28px;margin:0;padding:0;list-style:none}
-.site-menu a{display:block;padding:3px 0;font:400 17px/1.3 "Helvetica Neue",Helvetica,"Arimo",Arial,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--bar-fg);opacity:.5;transition:opacity .2s}
+.site-menu{display:flex;gap:36px;margin:0;padding:0;list-style:none}
+.site-menu a{display:block;padding:3px 0;font:400 15px/1.3 "Helvetica Neue",Helvetica,"Arimo",Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--bar-fg);opacity:.5;transition:opacity .2s}
 .site-menu a:hover,.site-menu a:focus-visible{opacity:1;outline:none}
 .site-menu a[aria-current]{opacity:1}
 .tabs-side{position:fixed;right:0;top:46%;z-index:5}
