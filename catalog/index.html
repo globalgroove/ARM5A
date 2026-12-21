@@ -193,7 +193,8 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 /* one entry */
 .one-cols{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:0 40px;align-items:start}
 .one .cv{position:relative;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,var(--paper));color:var(--ink);width:100%}
-.one .cv img{position:absolute;inset:13% 12% 19% 12%;width:76%;height:68%;object-fit:contain;display:block}   /* same framing as the tile in the grid */
+.one .cv img{position:absolute;inset:13% 12% 19% 12%;width:76%;height:68%;object-fit:contain;display:block}
+.one .cv img[hidden]{display:none}   /* same framing as the tile in the grid */
 .one .cv b{position:absolute;left:10px;top:9px;font:400 11px/1 var(--value);letter-spacing:.12em;opacity:.5}
 .one h2{margin:0 0 2px;font:400 20px/1.25 var(--label);letter-spacing:.1em;text-transform:uppercase}
 .one .by{margin:0 0 16px;font:400 13px var(--value);opacity:.7}
@@ -657,7 +658,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
     function showOne(e){
       curOne = e; document.title = e.title + ' \u2014 ' + PAGE.browserTitle;
       $('o-no').textContent = e.code || ''; $('o-title').textContent = e.title; $('o-by').textContent = e.artist || '';
-      var img = $('o-img'); img.hidden = true; img.removeAttribute('src'); $('o-cv').classList.remove('has');
+      var img = $('o-img'); img.hidden = true; img.alt = ''; img.removeAttribute('src'); $('o-cv').classList.remove('has');
       if (e.cover) { img.onload = function(){ img.hidden = false; $('o-cv').classList.add('has'); }; img.alt = e.title; img.src = PAGE.root + e.cover; }
       var dl = $('o-specs'); dl.textContent = '';
       spec(dl, 'No.', e.code); spec(dl, 'Type', typeOf(e) === 'item' ? 'Item' : 'Release'); spec(dl, 'Format', e.format); spec(dl, 'Year', e.year);
