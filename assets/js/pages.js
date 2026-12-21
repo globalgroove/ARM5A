@@ -2,8 +2,7 @@
    The sections of the menu are written here once, for every inner page. The Agenda (index.html) uses the same list. */
 var SITE = {
   title: "ARM5A",
-  logo: "assets/img/arm5a-mark.png",       // the small mark (plain bar, phones)
-  logoWide: "assets/img/arm5a-logo.png",   // the full logo (poster bar, wide screens)
+  logo: "assets/img/arm5a-mark.png",
   note: "site under construction..",   // small idle text, top right of the header (with a blinking cursor). "" = nothing. Remove at launch
   bar: "poster",                      // header style: "poster" = heavy letters with a hand-drawn line (wide screens); "plain" = the quiet bar
   links: [                       // [ "text", "link" ]  (link relative to the site root)
@@ -17,17 +16,9 @@ function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.cla
 function buildSite(root, current, tab){
   SITE.root = root; SITE.here = /catalog/.test(current) ? 'catalog' : /archive/.test(current) ? 'archive' : 'agenda';
   var nav = $('site');
-  if (SITE.bar === 'poster') {
-    nav.classList.add('bar-poster'); document.documentElement.classList.add('bar-poster');
-    if (!$('rough-svg')) {   // rough, scratchy edges for the heavy titles, closer to the logo (remove the filter line in pages.css to get clean edges)
-      var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.id = 'rough-svg'; sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.setAttribute('aria-hidden', 'true'); sv.style.cssText = 'position:absolute;width:0;height:0';
-      sv.innerHTML = '<filter id="rough" x="-4%" y="-8%" width="108%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.07 0.1" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>';
-      document.body.appendChild(sv);
-    }
-  }
+  if (SITE.bar === 'poster') { nav.classList.add('bar-poster'); document.documentElement.classList.add('bar-poster'); }
   var logo = el('a', 'logo tinted'); logo.href = root || './'; logo.setAttribute('aria-label', SITE.title);
   logo.style.setProperty('--m', 'url("' + new URL(root + SITE.logo, document.baseURI).href + '")');   // absolute, because a url() in a custom property is read relative to the stylesheet
-  logo.style.setProperty('--m2', 'url("' + new URL(root + SITE.logoWide, document.baseURI).href + '")');
   nav.appendChild(logo);
   nav.appendChild(el('span', 'site-btn sr', SITE.title));
   var mb = el('button', 'menu-btn'); mb.type = 'button'; mb.id = 'menu-btn'; mb.setAttribute('aria-label', 'Menu'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'site-menu');

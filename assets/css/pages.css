@@ -44,9 +44,9 @@ body:has(.ag-tools):not(:has(.bag-btn)) .site-note{margin-right:44px}   /* leave
 @media (min-width:761px){
   html.bar-poster{--bar-h:60px}
   .site.bar-poster{height:var(--bar-h);box-sizing:border-box;padding-top:11px;padding-bottom:0;align-items:flex-start;gap:44px;border-bottom:0}
-  .site.bar-poster .logo{width:100px;height:35px;margin-top:0;opacity:1;-webkit-mask-image:var(--m2);mask-image:var(--m2)}   /* the full logo, as tall as the capitals of the links */
+  .site.bar-poster .logo{margin-top:2px}
   .site.bar-poster .site-menu{gap:56px;margin-top:0}
-  .site.bar-poster .site-menu a{font:400 24px/36px "Dela Gothic One","Archivo Black","Impact",var(--label);letter-spacing:.01em;padding:0;opacity:.5;filter:url(#rough)}
+  .site.bar-poster .site-menu a{font:400 31px/36px "Anton","Impact",var(--label);letter-spacing:.015em;padding:0;opacity:.5}
   .site.bar-poster .site-menu a:hover,.site.bar-poster .site-menu a:focus-visible,.site.bar-poster .site-menu a[aria-current]{opacity:1}
   .site.bar-poster .site-note{align-self:flex-start;margin-top:13px}   /* the tech text keeps its own small mono look, level with the search icon */
   .site.bar-poster ~ .ag-tools,.ag-tools.poster{top:calc(env(safe-area-inset-top,0px) + 14px)}
