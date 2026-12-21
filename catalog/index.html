@@ -119,6 +119,12 @@ const PAGE = {
 .tbl td.s a{text-decoration:underline;text-underline-offset:3px;margin-left:10px}
 .tbl td.s .off{opacity:.6}
 .tbl td.t{width:auto}
+.tbl td.k.dim{opacity:1;color:color-mix(in srgb,var(--ink) 50%,var(--paper))}
+.tbl tr.it:hover td.k.dim{color:var(--ink)}
+.tbl tr.it.on td.k.dim{color:var(--paper)}
+.tbl td{font-size:12px}
+.tbl td.t,.tbl td.a{font-size:12.5px}
+.tbl td.t .ar{font-size:10.5px}
 .tbl tr.it.on td.s a{color:var(--paper)}
 /* covers */
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 18px}
@@ -398,7 +404,7 @@ body:has(.ag-tools.open) .bag-btn{visibility:hidden}
       var ta = el('td', 'a hide-m'); var an = el('span', null, e.artist); ta.appendChild(an); tr.appendChild(ta);
       var tt = el('td', 't'), tn = el('span', null, e.title); tt.appendChild(tn);
       var ar = el('span', 'pl', [e.artist, e.code, descr(e)].filter(Boolean).join(' \u00b7 ')); tt.appendChild(ar); tr.appendChild(tt);
-      tr.appendChild(el('td', 'k hide-m', e.format || '\u2014')); tr.appendChild(el('td', 'k hide-m', e.year || '\u2014'));
+      tr.appendChild(el('td', 'k hide-m', e.format || '\u2014')); tr.appendChild(el('td', 'k dim hide-m', e.year || '\u2014'));
       tr.appendChild(el('td', 'y', e.price && st0(e) ? money(e) : '')); tr.appendChild(statusCell(e));
       tr.addEventListener('click', function(){ location.hash = '#' + slug(e); });
       tr.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && ev.target === tr) { ev.preventDefault(); location.hash = '#' + slug(e); } });

@@ -81,6 +81,9 @@ const PAGE = {
 .tbl td.s a{text-decoration:underline;text-underline-offset:3px;margin-left:10px}
 .tbl td.s .off{opacity:.6}
 .tbl td.t{width:auto}
+.tbl td.k.dim{opacity:1;color:color-mix(in srgb,var(--ink) 50%,var(--paper))}
+.tbl tr.it:hover td.k.dim{color:var(--ink)}
+.tbl tr.it.on td.k.dim{color:var(--paper)}
 .tbl tr.it.on td.s a{color:var(--paper)}
 /* covers */
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 18px}
@@ -234,9 +237,9 @@ const PAGE = {
     }
 
     // ---- the list (text) and the tiles (covers) ----
-    var cols = ['code', 'title', 'date', 'length', 'action'];
+    var cols = ['code', 'title', 'date', 'action'];
     var thr = $('thr');
-    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'length' || k === 'date') ? 'hide-m' : '', PAGE.columns[k]); th.scope = 'col'; if (k === 'action' || k === 'length') th.className += ' y'; thr.appendChild(th); });
+    cols.forEach(function(k){ var th = el('th', (k === 'code' || k === 'date') ? 'hide-m' : '', PAGE.columns[k]); th.scope = 'col'; if (k === 'action') th.className += ' y'; thr.appendChild(th); });
     var none = el('tr', 'none'), nt = el('td', null, ''); nt.colSpan = cols.length; none.appendChild(nt); none.hidden = true;
 
     function playLabel(r){ return isPlaying(r) ? PAGE.pauseLabel : PAGE.playLabel; }
@@ -248,8 +251,8 @@ const PAGE = {
       tr.appendChild(el('td', 'c hide-m', r.code || '\u2014'));
       var tt = el('td', 't'), tn = el('span', null, r.title); tt.appendChild(tn);
       tt.appendChild(el('span', 'pl', dtxt(r.date))); tr.appendChild(tt);
-      tr.appendChild(el('td', 'k hide-m', dtxt(r.date)));
-      var tl = el('td', 'k y hide-m', r.length || '\u2014'); lenOf.set(r, [tl]); tr.appendChild(tl);
+      tr.appendChild(el('td', 'k dim hide-m', dtxt(r.date)));
+      lenOf.set(r, []);
       var ts = el('td', 's');
       if (isOn(r)) { var b = el('button', 'addb', playLabel(r)); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + r.title); b.addEventListener('click', function(ev){ ev.stopPropagation(); toggleRec(r); }); ts.appendChild(b); btns.set(r, [b]); }
       else ts.appendChild(el('span', 'off', PAGE.notOnline));
@@ -270,7 +273,7 @@ const PAGE = {
       var m3 = el('div', 'sub'); m3.appendChild(el('span', 'sp', dtxt(r.date))); var tl2 = el('span', 'pz', r.length || ''); m3.appendChild(tl2); lenOf.get(r).push(tl2); a.appendChild(m3);
       slotOf.set(r, a);
     });
-    function setLength(r, text){ r.length = text; (lenOf.get(r) || []).forEach(function(n, i){ n.textContent = text || (i === 0 ? '\u2014' : ''); }); }
+    function setLength(r, text){ r.length = text; (lenOf.get(r) || []).forEach(function(n, i){ n.textContent = text || ''; }); }
     function probe(r, done){
       if (r.length || !isOn(r)) { if (done) done(); return; }
       var pr = new Audio(); pr.preload = 'metadata'; pr.src = url(r.src);
