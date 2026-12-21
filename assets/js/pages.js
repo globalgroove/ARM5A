@@ -22,6 +22,7 @@ function buildSite(root, current, tab){
   var ul = el('ul', 'site-menu'); ul.id = 'site-menu';
   SITE.links.forEach(function(l){ var li = el('li'), a = el('a', '', l[0]); a.href = root + l[1]; if (l[1] === current) a.setAttribute('aria-current', 'page'); li.appendChild(a); ul.appendChild(li); });
   nav.appendChild(mb); nav.appendChild(ul);
+  var note = el('span', 'site-note', 'site under construction..'); note.appendChild(el('i', 'cur')); nav.appendChild(note);   // idle text, top right
   var narrow = function(){ return window.matchMedia('(max-width:760px)').matches; };
   var setOpen = function(o){ if (!narrow()) { ul.hidden = false; mb.setAttribute('aria-expanded', 'false'); return; } ul.hidden = !o; mb.setAttribute('aria-expanded', o); };   // wide: the sections are always in the bar; phone: a dropdown
   mb.addEventListener('click', function(){ setOpen(ul.hidden); });

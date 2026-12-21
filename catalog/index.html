@@ -36,7 +36,7 @@
 <script>
 const CATALOG = [
   { code: "ARM-001", artist: "Rui Almeida, Ricardo Coelho", title: "Bráulio e o Mundo dos Homens", type: "Item", format: "Comic book", year: "2024", price: "15", status: "available", listen: "", cover: "assets/img/catalog/arm-001.jpg", featured: false, text: "Comic book." },
-  { code: "ARM-002", artist: "Seezek", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "assets/img/catalog/arm-002.jpg", featured: false, text: "Zine, colour." },
+  { code: "ARM-002", artist: "seezek", title: "Warlords", type: "Item", format: "Zine", year: "2024", price: "10", status: "available", listen: "", cover: "assets/img/catalog/arm-002.jpg", featured: false, text: "Zine, colour." },
 ];
 
 const PAGE = {
@@ -153,7 +153,7 @@ const PAGE = {
 .v-covers .tbl{display:none}
 .v-covers .tbl+.slots{display:grid}
 /* bag */
-.bag-btn{margin:0 44px 0 auto;font:400 11px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--paper);opacity:.75;text-decoration:none;padding:8px 0;white-space:nowrap;transition:opacity .2s}
+.bag-btn{margin:0 44px 0 28px;font:400 11px/1 var(--value);letter-spacing:.2em;text-transform:uppercase;color:var(--paper);opacity:.75;text-decoration:none;padding:8px 0;white-space:nowrap;transition:opacity .2s}
 .bag-btn:hover,.bag-btn:focus-visible,.bag-btn.flash{opacity:1;-webkit-text-stroke:.45px currentColor;outline:none}
 body:has(.ag-tools.open) .bag-btn{visibility:hidden}
 .addb{background:none;border:0;padding:0;margin:0 0 0 10px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}

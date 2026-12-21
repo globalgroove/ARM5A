@@ -93,7 +93,7 @@ const AGENDA = [
        alt            short description of the poster, for screen readers
        price          numbers only, shown as the Price line under the poster: "10"  (nothing if empty)
        promoter       who promoted the event, e.g. "Enfermo Distro, Hekatombe"  (nothing if empty)
-       credits        poster credits, e.g. "Name, Name"  (nothing if empty)
+       credits        poster graphics (shown as "Graphics"), e.g. "Name, Name"  (nothing if empty)
        place          short line shown after the date in the Data line in the agenda row, e.g. "Lisboa, Galeria X" (also searchable)
        details        list of [ "label", "value" ] shown under the poster (venue, time, entry ...)
        text           a paragraph, or a list of paragraphs
@@ -102,7 +102,7 @@ const AGENDA = [
 const TEXTS = {
 
   transformer: {
-    promoter: "ARM, Hekatombe",
+    promoter: "ARM5A, Hekatombe",
     poster: "assets/img/agenda/260514-transformer-megabasse-telomante.webp",
     alt: "Poster: Transformer, Megabasse, Telomante, 14 May"
   },
@@ -169,7 +169,7 @@ const TEXTS = {
   },
 
   sheik: {
-    promoter: "ARM, Hekatombe",
+    promoter: "ARM5A, Hekatombe",
     poster: "assets/img/agenda/260422-sheik-anorak.webp",
     alt: "Poster: Sheik Anorak, İpek Odabaşı, Mijo Preto, 22 April"
   },
@@ -196,7 +196,7 @@ const TEXTS = {
   },
 
   trasgo: {
-    promoter: "ARM, Hekatombe",
+    promoter: "ARM5A, Hekatombe",
     poster: "assets/img/agenda/260610-arm5-hekatombe.webp",
     alt: "Poster: ARM5A x Hekatombe, 10 June 2026"
   },
@@ -224,12 +224,10 @@ const TEXTS = {
   },
 
   tvdinner: {
-    poster: "assets/img/agenda/250318-tv-dinner.webp",
-    alt: "Poster: TV Dinner, Maurizio Moquillaza"
   },
 
   enterrados: {
-    promoter: "Hekatombe, ARM",
+    promoter: "Hekatombe, ARM5A",
     poster: "assets/img/agenda/250201-enterrados-no-jardim.webp",
     alt: "Poster: Enterrados no Jardim, 1 February"
   },
