@@ -7,7 +7,7 @@
 <!-- #####################################################################
      AGENDA B  (agenda-b/index.html)  -  the same events as the Agenda, shown as one plain list with the poster beside it.
      The events are NOT written here: they come from  assets/data/agenda.js  (the same file as the Agenda page).
-     Hover a line (or open it with the keyboard) to see its poster; click to keep it. On a phone, a click opens the event under its line.
+     Click a line to open its poster and details on the left (the same frame as the Agenda page); click it again, or the x, to close. On a phone, a click opens the event under its line.
      Only the small block below is edited here.
      ##################################################################### -->
 <script src="../assets/data/agenda.js"></script>
@@ -39,6 +39,9 @@ const PAGE = {
 .abl .r .y,.abl .r .d{font-variant-numeric:tabular-nums}
 .abl .r .t{min-width:0}
 .abl .r .d{text-align:right;white-space:nowrap}
+.abl .r .d.past{color:color-mix(in srgb,var(--ink) 66%,var(--paper))}   /* past dates: very slightly dimmer */
+.abl .r .d.up{font-weight:700}                                         /* upcoming dates: bold */
+.abl .r:hover .d,.abl .r.on .d,.abl .r:focus-visible .d{color:inherit}
 .abl .r:hover,.abl .r.on,.abl .r:focus-visible{background:var(--ink);color:var(--paper);outline:none}   /* the line turns black, like on the Agenda page */
 .abl .rule{border:0;border-top:1px solid var(--ink);margin:3px -8px 3px 0}
 .abl .none{margin:0 0 3px;font:400 14px/1.32 var(--label);opacity:.6;padding-left:calc(3.4em + 12px + 8px)}
@@ -84,8 +87,6 @@ const PAGE = {
   .abl .more.open{display:block}
 }
 .abp .detail{min-width:min(100%,300px)}   /* on a very short window the frame stops narrowing at 300 px and the page scrolls instead */
-.abp .detail .body{min-height:132px}
-.abp .detail .poster{aspect-ratio:var(--ar,3/4)}
 </style>
 </head>
 <body>
@@ -109,19 +110,20 @@ const PAGE = {
     // ---- the events: the same data as the Agenda page, in one list, newest first ----
     var rows = [];
     AGENDA.forEach(function(b){ (Array.isArray(b) ? b : b.rows || []).forEach(function(r){ rows.push(r); }); });
-    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];   // the date column: 23 Jan
+    var MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];   // the date column: Jan 23
     var lastY = '';
     var E = rows.map(function(r, n){
       var digits = String(r[1] || '').replace(/\D/g, '');
       var y = digits.slice(0, 4);
       if (y.length < 4) y = lastY; else lastY = y;
       var ev = Object.assign({ title: r[0], date: r[1] }, r[2] ? (TEXTS[r[2]] || {}) : {});
-      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? String(+digits.slice(6, 8)) + ' ' + MONTHS[+digits.slice(4, 6) - 1] : String(r[1] || ''), ev: ev };
+      return { key: r[2] || '', n: n, d: digits.length >= 8 ? digits.slice(0, 8) : '', y: y, md: digits.length >= 8 ? MONTHS[+digits.slice(4, 6) - 1] + ' ' + String(+digits.slice(6, 8)) : String(r[1] || ''), ev: ev };
     });
     E.sort(function(a, b){ return a.d === b.d ? a.n - b.n : (a.d < b.d ? 1 : -1); });
     var t0 = new Date(), today = '' + t0.getFullYear() + String(t0.getMonth() + 1).padStart(2, '0') + String(t0.getDate()).padStart(2, '0');
 
     // ---- the frame: the same one as on the Agenda page (poster, then the dark box with the lines) ----
+    var ratio = {};
     var dockH = function(){ var d = $('dock'); return d ? d.offsetHeight : 38; };
     function paragraphs(box, t){ [].concat(t || []).filter(Boolean).forEach(function(p){ var e = el('p'); e.innerHTML = p; box.appendChild(e); }); }
     function frame(x, canClose){
@@ -131,6 +133,8 @@ const PAGE = {
       stage.appendChild(pbox); stage.appendChild(info); d.appendChild(stage);
       if (ev.poster) {
         var im = new Image(); im.alt = ev.alt || '';
+        var known = ratio[ev.poster]; if (known) { pbox.style.setProperty('--ar', known[0] + '/' + known[1]); d.style.setProperty('--ar-n', known[0] / known[1]); }      // posters already seen open at their right shape at once
+        im.onload = function(){ ratio[ev.poster] = [im.naturalWidth, im.naturalHeight]; pbox.style.setProperty('--ar', im.naturalWidth + '/' + im.naturalHeight); d.style.setProperty('--ar-n', im.naturalWidth / im.naturalHeight); fit(d); };
         im.onerror = function(){ im.hidden = true; };
         im.src = PAGE.root + ev.poster; pbox.appendChild(im);       // the frame keeps one fixed shape for every poster (so it does not jump while you move down the list); the poster sits inside it whole
       }
@@ -160,7 +164,7 @@ const PAGE = {
     }
 
     // ---- the list ----
-    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0, hov = 0;
+    var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null;
     var wide = window.matchMedia('(min-width:901px)');
     var py = '', ruled = false, anyUp = E.some(function(x){ return x.d && x.d >= today; });
     if (!anyUp && PAGE.emptyUpcoming) list.appendChild(el('p', 'none', PAGE.emptyUpcoming));
@@ -170,19 +174,11 @@ const PAGE = {
       if (PAGE.upcomingRule && !ruled && x.d && x.d < today && (i > 0 || !anyUp)) { list.appendChild(el('hr', 'rule')); ruled = true; }
       var b = el('button', 'r'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
       b.appendChild(el('span', 'y', x.y && x.y !== py ? x.y : '')); py = x.y || py;
-      b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd', x.md));
+      b.appendChild(el('span', 't', x.ev.title)); b.appendChild(el('span', 'd ' + (x.d && x.d >= today ? 'up' : 'past'), x.md));
       list.appendChild(b); x.btn = b; btns.push(x);
       var more = el('div', 'more'); list.appendChild(more); x.more = more;
-      b.addEventListener('mouseenter', function(){ if (wide.matches && matchMedia('(hover:hover)').matches) { clearTimeout(back); clearTimeout(hov); hov = setTimeout(function(){ show(x); }, 45); } });
-      b.addEventListener('focus', function(){ if (wide.matches) show(x); });
       b.addEventListener('click', function(){ pick(x); });
     });
-    // leaving the list brings back the kept event (or the first one); moving on to the frame keeps what is shown, so its Info button can be used
-    function revert(){ clearTimeout(hov); clearTimeout(back); back = setTimeout(function(){ if (wide.matches) show(pinned || base); }, 160); }
-    list.addEventListener('mouseleave', revert);
-    panel.addEventListener('mouseenter', function(){ clearTimeout(back); });
-    panel.addEventListener('mouseleave', revert);
-
     // ---- the frame beside the list ----
     function show(x){
       if (shown === x) return; shown = x; panel.textContent = '';
@@ -192,7 +188,7 @@ const PAGE = {
     function mark(){ btns.forEach(function(x){ var on = x === pinned || x === openMore; x.btn.classList.toggle('on', on); x.btn.setAttribute('aria-expanded', on); }); }
     function pick(x){
       if (wide.matches) {                                      // a click keeps the event; the x (or a second click) lets it go
-        pinned = pinned === x ? null : x; shown = undefined; show(pinned || x); mark();
+        pinned = pinned === x ? null : x; shown = undefined; show(pinned || base); mark();
         try { history.replaceState(null, '', pinned && pinned.key ? '#' + pinned.key : location.pathname + location.search); } catch (e) {}
       } else {                                                 // phone: the event opens under its line
         var was = openMore; if (was) { was.more.classList.remove('open'); was.more.textContent = ''; }
@@ -207,7 +203,7 @@ const PAGE = {
     show(base);
     // the posters are fetched quietly in the background, one by one, so that they are there when the pointer arrives
     var warm = E.filter(function(x){ return x.ev.poster; }), keep = [], wi = 0;
-    (function next(){ if (wi >= warm.length) return; var im = new Image(); im.src = PAGE.root + warm[wi++].ev.poster; keep.push(im); setTimeout(next, 120); })();
+    (function next(){ if (wi >= warm.length) return; var w = warm[wi++], im = new Image(); im.onload = function(){ ratio[w.ev.poster] = [im.naturalWidth, im.naturalHeight]; }; im.src = PAGE.root + w.ev.poster; keep.push(im); setTimeout(next, 120); })();
     var h = location.hash.slice(1);                            // a link such as agenda-b/#axel opens that event
     if (h) { var hit = E.filter(function(x){ return x.key === h; })[0]; if (hit) { pick(hit); hit.btn.scrollIntoView({ block: 'center' }); } }
   } catch (err) { console.error(err); }
