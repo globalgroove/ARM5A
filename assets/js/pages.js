@@ -5,6 +5,7 @@ var SITE = {
   logo: "assets/img/arm5a-mark.png",
   links: [                       // [ "text", "link" ]  (link relative to the site root)
     ["Agenda",  "./"],
+    ["Agenda B", "agenda-b/"],
     ["Catalog", "catalog/"],
     ["Archive", "archive/"],
     ["Info",    "info/"]
