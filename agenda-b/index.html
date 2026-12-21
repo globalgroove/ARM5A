@@ -51,7 +51,7 @@ const PAGE = {
 :root[data-theme="dark"] .rest-logo{filter:invert(1)}
 
 /* the frame of the Agenda page (same rules) */
-.detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,calc((100vh - var(--res,200px)) * var(--ar-n,.75)))}   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
+.detail{--panel:var(--ink);--panel-text:var(--paper);--panel-rule:#3b3c3b;position:sticky;top:76px;background:var(--panel);color:var(--panel-text);width:min(100%,max(260px,calc(100vh - 380px)))}   /* one fixed square canvas, same for every poster */   /* dark panel, like the discography preview. The frame takes the poster's proportions; on a short screen it narrows instead of leaving margins */
 .detail[hidden]{display:none}
 .detail .close{position:absolute;top:6px;right:6px;z-index:2;width:16px;height:16px;padding:0 0 3px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font:400 16px/1 var(--label);text-align:center;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center}   /* a small boxed x, tight around the letter */
 .detail .close:hover,.detail .close:focus-visible{background:var(--ink);color:var(--paper);outline:1px solid var(--paper)}
@@ -59,7 +59,7 @@ const PAGE = {
 .detail .info{position:absolute;inset:0;z-index:1;overflow:auto;background:var(--panel);color:var(--panel-text);padding:34px 10px 10px;scrollbar-width:thin;scrollbar-color:var(--panel-rule) transparent}
 .detail .info[hidden]{display:none}
 .detail.has-info .poster{cursor:pointer}
-.detail .poster{position:relative;aspect-ratio:var(--ar,3/4);width:100%;background:radial-gradient(circle at 50% 50%,var(--panel-rule) 0 1px,transparent 1.4px) 0 0/5px 5px}
+.detail .poster{position:relative;aspect-ratio:1/1;width:100%;background:radial-gradient(circle at 50% 50%,var(--panel-rule) 0 1px,transparent 1.4px) 0 0/5px 5px}
 .detail .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--panel)}
 .detail .poster img[hidden]{display:none}
 .detail .body{padding:8px 10px 10px}
@@ -133,8 +133,6 @@ const PAGE = {
       stage.appendChild(pbox); stage.appendChild(info); d.appendChild(stage);
       if (ev.poster) {
         var im = new Image(); im.alt = ev.alt || '';
-        var known = ratio[ev.poster]; if (known) { pbox.style.setProperty('--ar', known[0] + '/' + known[1]); d.style.setProperty('--ar-n', known[0] / known[1]); }      // posters already seen open at their right shape at once
-        im.onload = function(){ ratio[ev.poster] = [im.naturalWidth, im.naturalHeight]; pbox.style.setProperty('--ar', im.naturalWidth + '/' + im.naturalHeight); d.style.setProperty('--ar-n', im.naturalWidth / im.naturalHeight); fit(d); };
         im.onerror = function(){ im.hidden = true; };
         im.src = PAGE.root + ev.poster; pbox.appendChild(im);       // the frame keeps one fixed shape for every poster (so it does not jump while you move down the list); the poster sits inside it whole
       }
@@ -158,10 +156,7 @@ const PAGE = {
       }
       d.appendChild(body); return d;
     }
-    function fit(d){                                           // same fitting as the Agenda page: the frame narrows so poster and lines fit the screen height
-      var pb = d.querySelector('.poster'); if (!pb || !d.isConnected) return;
-      for (var i = 0; i < 3; i++) { var under = d.offsetHeight - pb.offsetHeight; d.style.setProperty('--res', Math.max(200, Math.round(76 + under + 24 + dockH())) + 'px'); }
-    }
+    function fit(){}                                           // the canvas is a fixed square now; nothing to fit
 
     // ---- the list ----
     var list = $('list'), panel = $('panel'), btns = [], pinned = null, shown = undefined, openMore = null, back = 0, hov = 0;
